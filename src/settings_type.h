@@ -277,6 +277,7 @@ struct GUISettings {
 	bool station_dragdrop; ///< whether drag and drop is enabled for stations
 	bool station_show_coverage; ///< whether to highlight coverage area
 	bool persistent_buildingtools; ///< keep the building tools active after usage
+	bool mobile_ui; ///< mobile-ui fork: use the simplified touch and controller interface
 	bool expenses_layout; ///< layout of expenses window
 	uint32_t last_newgrf_count; ///< the numbers of NewGRFs we found during the last scan
 	uint8_t missing_strings_threshold; ///< the number of missing strings before showing the warning

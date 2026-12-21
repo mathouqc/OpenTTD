@@ -1,0 +1,60 @@
+# Incremental plan: OpenTTD mobile-ui
+
+Branch `mobile-ui`, based on OpenTTD 16.0. Research and design reference:
+https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
+
+## Ground rules for every step
+- Each step ships a playable build in a few sessions, behind a setting, so the original UI stays one toggle away.
+- No savegame or multiplayer changes: new UI only sends existing commands, so saves and servers stay compatible.
+- Each step ends with: unit/regression tests green, a short playtest script (e.g. "clone a train"), and a yes/no on "does this feel better?".
+- Test on PC in a phone-sized window (landscape, large interface scale); test on the phone once the port exists.
+- Each step adds new files with small hooks into existing ones, to keep merges from 16.x and 17 cheap.
+
+## Phase 0: test bench (1-2 sessions)
+- Fix automated screenshots and a phone-sized window preset, for before/after comparisons.
+- Add a "mobile UI" setting that later steps check.
+
+## Phase 1: Android trial (time-boxed, 2-4 sessions)
+- Unmodified 16.0 starting, drawing, accepting taps and saving on your phone.
+- Measure speed, battery and readability; stop and rethink if any is a blocker.
+
+## Phase 2: action system (no visible change)
+- One action = name, icon, availability check, and the existing command it runs.
+- Start with ~10 high-value actions now hidden behind Ctrl (clone vehicle, full load, max loan, start/stop, join station...).
+- Test: each action gives the same result as the old Ctrl-click path.
+
+## Phase 3: visible context actions (plan item 1)
+- Selecting a vehicle, station or town shows a small action strip with 3-5 actions.
+- Test: common tasks take fewer clicks; nothing needs Ctrl anymore.
+
+## Phase 4: context side panel (plan item 2)
+- One docked panel, two levels (summary, then details); first trains, then stations, then towns.
+- Reuse existing window content inside the panel before redesigning it.
+
+## Phase 5: actionable problems (plan item 4)
+- Turn lost, stuck and unprofitable vehicle news into alerts that jump to the problem and offer a fix action.
+- Later: problem icons on the map.
+
+## Phase 6: build tools (plan item 6)
+- Autorail by default, cost shown before building, click-click placement alongside drag, snapping to track ends and stations.
+
+## Phase 7: undo (plan item 5)
+- First only track build/remove, single player; then signals and stations.
+- Done by recording the inverse command, so no save format change.
+
+## Phase 8: routes (plan item 3)
+- Create a route by clicking stations in order, which generates shared orders under the hood; route list in the side panel.
+
+## Controller track (runs alongside, after Phase 2)
+- C1: gamepad input with a free cursor (fully playable, not yet comfortable).
+- C2: map mode: crosshair, snapping, A/B, bumpers cycle vehicles, LT centres.
+- C3: window mode: back stack and automatic D-pad movement between widgets.
+- C4: action wheel on RT and context buttons X/Y, using the action system.
+
+## Android track
+- After Phase 1, rebuild the phone version at the end of each phase and playtest with your controller.
+
+## Risks to watch
+- Upstream changes to the window code: merge 16.x releases early and often.
+- Undo across multiplayer is hard: keep it single-player only.
+- Scope creep: one object type per step, extend only after it feels right.
