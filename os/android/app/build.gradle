@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Filled by build-android.ps1: libmain.so, libSDL2.so and the game data.
+def generated = layout.buildDirectory.dir('generated-openttd').get().asFile
+
+android {
+    namespace 'org.openttd.mobileui'
+    compileSdk 35
+    // build-android.ps1 passes the NDK it compiled with, used to strip debug symbols.
+    if (project.hasProperty('openttdNdk')) ndkVersion project.property('openttdNdk')
+
+    defaultConfig {
+        applicationId 'org.openttd.mobileui'
+        minSdk 28            // must match the vcpkg triplets
+        targetSdk 35
+        versionCode 1
+        versionName '16.0-mobile-ui'
+        ndk {
+            abiFilters project.findProperty('openttdAbi') ?: 'arm64-v8a'
+        }
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = [new File(generated, 'jniLibs')]
+            assets.srcDirs = [new File(generated, 'assets'), 'src/main/assets']
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

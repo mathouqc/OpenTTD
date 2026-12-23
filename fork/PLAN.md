@@ -10,6 +10,13 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
 - Test on PC in a phone-sized window (landscape, large interface scale); test on the phone once the port exists.
 - Each step adds new files with small hooks into existing ones, to keep merges from 16.x and 17 cheap.
 
+## Where fork files live
+- `src/mobile/`: the fork's C++ code (windows as `*_gui.cpp`, plus input, undo...). Upstream folder style: one lowercase word, role in the file suffix.
+- `src/os/android/`: Android entry point, next to the other platforms.
+- `os/android/`: Android Gradle project and build script, next to upstream's packaging for other platforms.
+- `fork/`: this plan, dev tools and local screenshots; nothing here is built into the game.
+- Avoid editing upstream's hottest files where a hook elsewhere works: `*_gui.cpp`, `*_cmd.cpp`, `saveload/`, `network/`. Fork strings should go in a separate file rather than `src/lang/english.txt`, which conflicts at almost every upstream merge.
+
 ## Phase 0: test bench (1-2 sessions)
 - Fix automated screenshots and a phone-sized window preset, for before/after comparisons.
 - Add a "mobile UI" setting that later steps check.

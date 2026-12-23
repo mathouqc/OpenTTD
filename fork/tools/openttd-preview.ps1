@@ -12,7 +12,7 @@
     normal OpenTTD config is never touched.
 
     Configs are kept in the build folder (git-ignored); screenshots go to
-    mobile-ui/screenshots/<date-time>/ (also git-ignored). Because the preview
+    fork/screenshots/<date-time>/ (also git-ignored). Because the preview
     uses its own config, the game treats the build folder as its personal
     folder: saves made in play mode go to build\save, not Documents\OpenTTD.
     Graphics, sound and music sets in Documents\OpenTTD are still found.
