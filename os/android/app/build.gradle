@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId 'org.openttd.mobileui'
-        minSdk 28            // must match the vcpkg triplets
+        minSdk 30            // must match the vcpkg triplets
         targetSdk 35
         versionCode 1
         versionName '16.0-mobile-ui'

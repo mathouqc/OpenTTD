@@ -39,7 +39,7 @@ if (-not $ndk) { throw "No NDK found in $sdk\ndk; install one with the Android S
 $vcpkgRoot = @($env:VCPKG_ROOT, [Environment]::GetEnvironmentVariable('VCPKG_ROOT', 'User')) | Where-Object { $_ } | Select-Object -First 1
 if (-not $vcpkgRoot) { throw 'VCPKG_ROOT is not set.' }
 $triplet = @{ 'x86_64' = 'x64-android'; 'arm64-v8a' = 'arm64-android' }[$Abi]
-$minSdk = 28   # must match VCPKG_CMAKE_SYSTEM_VERSION in vcpkg\triplets
+$minSdk = 30   # must match VCPKG_CMAKE_SYSTEM_VERSION in vcpkg\triplets
 
 foreach ($tool in 'strgen', 'settingsgen') {
     if (-not (Test-Path (Join-Path $hostBuild "$tool.cmake"))) {
