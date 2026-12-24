@@ -18,6 +18,7 @@ mobile_action state 1
 echo "-- Full load on the current order, twice to toggle back"
 mobile_action run vehicle.full_load 1
 mobile_action state 1
+mobile_action list 1
 mobile_action run vehicle.full_load 1
 mobile_action state 1
 echo "-- Skip order"
@@ -28,8 +29,10 @@ mobile_action run vehicle.turn_around 1
 echo "-- Send to depot, then for service only, then back to stopping there"
 mobile_action run vehicle.go_to_depot 1
 mobile_action state 1
+mobile_action list 1
 mobile_action run vehicle.service_at_depot 1
 mobile_action state 1
+mobile_action list 1
 mobile_action run vehicle.go_to_depot 1
 mobile_action state 1
 echo "-- Clone the bus in the depot, then clone it sharing orders"

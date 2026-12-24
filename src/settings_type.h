@@ -278,6 +278,13 @@ struct GUISettings {
 	bool station_show_coverage; ///< whether to highlight coverage area
 	bool persistent_buildingtools; ///< keep the building tools active after usage
 	bool mobile_ui; ///< mobile-ui fork: use the simplified touch and controller interface
+#ifdef __ANDROID__
+	static constexpr bool MOBILE_UI_DEFAULT = true; ///< mobile-ui fork: on by default in the Android app.
+	static constexpr uint16_t HOVER_DELAY_MS_DEFAULT = 0; ///< mobile-ui fork: tooltips only on right click in the Android app; a tap leaves the cursor in place, so hover tooltips covered the buttons.
+#else
+	static constexpr bool MOBILE_UI_DEFAULT = false; ///< mobile-ui fork: off by default on PC, to keep the original interface.
+	static constexpr uint16_t HOVER_DELAY_MS_DEFAULT = 250; ///< mobile-ui fork: upstream's default.
+#endif
 	bool expenses_layout; ///< layout of expenses window
 	uint32_t last_newgrf_count; ///< the numbers of NewGRFs we found during the last scan
 	uint8_t missing_strings_threshold; ///< the number of missing strings before showing the warning

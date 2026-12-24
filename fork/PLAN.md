@@ -37,7 +37,11 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
 - Selecting a vehicle, station or town shows a small action strip with 3-5 actions.
 - Test: common tasks take fewer clicks; nothing needs Ctrl anymore.
 - First add an optional "is active" state to actions (from the Phase 2 review): "Go to depot" and "Full load" are toggles, and the original shows them as pressed buttons when on; the strip must too, or clicking cancels with nothing on screen saying so.
-- Give "Full load" its own icon (it uses a cargo icon as a placeholder).
+- Icons: use existing base-set sprites only, so high-resolution graphics packs replace them too; a custom icon would stay low resolution. "Full load" keeps the goods cargo icon.
+- Step 1, vehicles (2026-12-24): with the mobile interface on, clicking a vehicle on the map selects it instead of opening its window. A bar at the bottom (`src/mobile/mobile_selection_gui.cpp`) shows its name and status, all vehicle actions as labelled buttons (greyed when unavailable, pressed when on), "Details" for the original window, and a close button; clicking empty map clears it. Actions got the "is active" state. Hooks: `WindowClass::MobileSelection` in `window_type.h`, two lines in `HandleViewportClicked` (`viewport.cpp`).
+  - Dev: `mobile_action select <vehicle>` selects from the console; `openttd-preview.ps1 -Save ... -Commands ...` runs console commands before the screenshot.
+  - Still to do: highlight the selected vehicle on the map; stations and towns (need their own actions first).
+  - Phone test feedback: the bar feels fine. Fixed: dragging the map no longer closes it, only a tap on empty map does; in the Android app tooltips default to right click only, since a tap leaves the cursor in place and hover tooltips covered the buttons.
 
 ## Phase 4: context side panel (plan item 2)
 - One docked panel, two levels (summary, then details); first trains, then stations, then towns.
@@ -65,6 +69,7 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
 
 ## Android track
 - After Phase 1, rebuild the phone version at the end of each phase and playtest with your controller.
+- Touch gestures (from the Phase 3 phone test): pinch to zoom; long press to show a tooltip, since hover tooltips are off in the app.
 
 ## Risks to watch
 - Upstream changes to the window code: merge 16.x releases early and often.

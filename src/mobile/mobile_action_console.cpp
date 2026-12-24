@@ -13,6 +13,7 @@
 #include "../stdafx.h"
 #include "mobile_action.h"
 #include "mobile_action_console.h"
+#include "mobile_selection_gui.h"
 #include "../company_base.h"
 #include "../company_func.h"
 #include "../console_func.h"
@@ -23,6 +24,7 @@
 #include "../order_base.h"
 #include "../strings_func.h"
 #include "../vehicle_base.h"
+#include "../viewport_func.h"
 #include "../table/strings.h"
 
 #include "../safeguards.h"
@@ -83,6 +85,7 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 		IConsolePrint(CC_HELP, "  'mobile_action run <action> [<vehicle>]' runs an action, as its button would.");
 		IConsolePrint(CC_HELP, "  'mobile_action state [<vehicle>]' prints what the actions change: loan, or a vehicle's state.");
 		IConsolePrint(CC_HELP, "  'mobile_action vehicles' lists the IDs of the company's vehicles.");
+		IConsolePrint(CC_HELP, "  'mobile_action select [<vehicle>]' selects a vehicle as a click on the map does and centres the view on it, or clears the selection.");
 		IConsolePrint(CC_HELP, "  'mobile_action company <id>' plays as another company, like the cheat (single player only, for tests).");
 		return true;
 	}
@@ -97,6 +100,20 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 		/* As the "change company" cheat does, cheat_gui.cpp ClickChangeCompanyCheat, which also marks the cheat as used. */
 		_cheats.switch_company.been_used = true;
 		SetLocalCompany(static_cast<CompanyID>(*id));
+		return true;
+	}
+
+	if (sub == "select") {
+		auto target = ParseTarget(argv.subspan(2));
+		if (!target.has_value()) return true;
+		if (target->type == MobileActionTargetType::Company) {
+			MobileClearSelection();
+		} else {
+			/* Also centre the view on it, as it was clicked on screen. */
+			const Vehicle *v = Vehicle::Get(target->vehicle);
+			MobileSelectVehicle(v);
+			ScrollMainWindowTo(v->x_pos, v->y_pos, v->z_pos, true);
+		}
 		return true;
 	}
 
@@ -119,7 +136,7 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 		for (const MobileAction &action : GetMobileActions()) {
 			if (action.target_type != target->type) continue;
 			bool available = action.IsAvailable(*target);
-			IConsolePrint(available ? CC_DEFAULT : CC_INFO, "{} {} ({})", available ? '+' : '-', action.name, GetString(action.label));
+			IConsolePrint(available ? CC_DEFAULT : CC_INFO, "{} {} ({}){}", available ? '+' : '-', action.name, GetString(action.label), action.IsActive(*target) ? " [on]" : "");
 		}
 		return true;
 	}

@@ -4,6 +4,8 @@ add_files(
     mobile_action.h
     mobile_action_console.cpp
     mobile_action_console.h
+    mobile_selection_gui.cpp
+    mobile_selection_gui.h
 )
 
 add_test_files(

@@ -130,6 +130,20 @@ static SpriteID DepotIcon(const MobileActionTarget &target)
 	return IconByVehicleType(target, {SPR_SEND_TRAIN_TODEPOT, SPR_SEND_ROADVEH_TODEPOT, SPR_SEND_SHIP_TODEPOT, SPR_SEND_AIRCRAFT_TODEPOT});
 }
 
+/* The original lowers the button while the vehicle is heading for a depot to stop there; a click then cancels. */
+static bool GoToDepotActive(const MobileActionTarget &target)
+{
+	const Vehicle *v = GetOwnVehicle(target);
+	return v != nullptr && v->current_order.IsType(OT_GOTO_DEPOT) && v->current_order.GetDepotActionType().Test(OrderDepotActionFlag::Halt);
+}
+
+/* Heading for a depot for service only; a click then cancels (Vehicle::SendToDepot). */
+static bool ServiceAtDepotActive(const MobileActionTarget &target)
+{
+	const Vehicle *v = GetOwnVehicle(target);
+	return v != nullptr && v->current_order.IsType(OT_GOTO_DEPOT) && !v->current_order.GetDepotActionType().Test(OrderDepotActionFlag::Halt);
+}
+
 static bool GoToDepotExecute(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
@@ -219,13 +233,21 @@ static bool SkipOrderExecute(const MobileActionTarget &target)
 
 static SpriteID FullLoadIcon(const MobileActionTarget &)
 {
-	return SPR_CARGO_GOODS; // Placeholder until the action strip gets its own icons.
+	return SPR_CARGO_GOODS; // No exact base-set icon exists; a custom one would not follow high-resolution graphics packs.
 }
 
 static bool FullLoadAvailable(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
 	return v != nullptr && GetCurrentStationOrder(v) != nullptr;
+}
+
+/* The order window lowers "Full load" while the order is set to full load any cargo. */
+static bool FullLoadActive(const MobileActionTarget &target)
+{
+	const Vehicle *v = GetOwnVehicle(target);
+	const Order *order = v == nullptr ? nullptr : GetCurrentStationOrder(v);
+	return order != nullptr && order->GetLoadType() == OrderLoadType::FullLoadAny;
 }
 
 static bool FullLoadExecute(const MobileActionTarget &target)
@@ -279,16 +301,16 @@ static bool OwnVehicleAvailable(const MobileActionTarget &target)
 
 /** All actions, in MobileActionID order. */
 static const MobileAction _mobile_actions[] = {
-	{MobileActionID::VehicleStartStop, "vehicle.start_stop", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_START_STOP, StartStopIcon, OwnVehicleAvailable, StartStopExecute},
-	{MobileActionID::VehicleGoToDepot, "vehicle.go_to_depot", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_GO_TO_DEPOT, DepotIcon, OwnVehicleOutsideDepotAvailable, GoToDepotExecute},
-	{MobileActionID::VehicleServiceAtDepot, "vehicle.service_at_depot", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_SERVICE_AT_DEPOT, DepotIcon, OwnVehicleOutsideDepotAvailable, ServiceAtDepotExecute},
-	{MobileActionID::VehicleClone, "vehicle.clone", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_CLONE, CloneIcon, OwnVehicleInDepotAvailable, CloneExecute},
-	{MobileActionID::VehicleCloneShared, "vehicle.clone_shared", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_CLONE_SHARED, CloneIcon, OwnVehicleInDepotAvailable, CloneSharedExecute},
-	{MobileActionID::VehicleTurnAround, "vehicle.turn_around", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_TURN_AROUND, TurnAroundIcon, TurnAroundAvailable, TurnAroundExecute},
-	{MobileActionID::VehicleSkipOrder, "vehicle.skip_order", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_SKIP_ORDER, SkipOrderIcon, SkipOrderAvailable, SkipOrderExecute},
-	{MobileActionID::VehicleFullLoad, "vehicle.full_load", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_FULL_LOAD, FullLoadIcon, FullLoadAvailable, FullLoadExecute},
-	{MobileActionID::CompanyBorrowMax, "company.borrow_max", MobileActionTargetType::Company, STR_MOBILE_ACTION_BORROW_MAX, FinanceIcon, BorrowMaxAvailable, BorrowMaxExecute},
-	{MobileActionID::CompanyRepayMax, "company.repay_max", MobileActionTargetType::Company, STR_MOBILE_ACTION_REPAY_MAX, FinanceIcon, RepayMaxAvailable, RepayMaxExecute},
+	{MobileActionID::VehicleStartStop, "vehicle.start_stop", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_START_STOP, StartStopIcon, OwnVehicleAvailable, nullptr, StartStopExecute},
+	{MobileActionID::VehicleGoToDepot, "vehicle.go_to_depot", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_GO_TO_DEPOT, DepotIcon, OwnVehicleOutsideDepotAvailable, GoToDepotActive, GoToDepotExecute},
+	{MobileActionID::VehicleServiceAtDepot, "vehicle.service_at_depot", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_SERVICE_AT_DEPOT, DepotIcon, OwnVehicleOutsideDepotAvailable, ServiceAtDepotActive, ServiceAtDepotExecute},
+	{MobileActionID::VehicleClone, "vehicle.clone", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_CLONE, CloneIcon, OwnVehicleInDepotAvailable, nullptr, CloneExecute},
+	{MobileActionID::VehicleCloneShared, "vehicle.clone_shared", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_CLONE_SHARED, CloneIcon, OwnVehicleInDepotAvailable, nullptr, CloneSharedExecute},
+	{MobileActionID::VehicleTurnAround, "vehicle.turn_around", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_TURN_AROUND, TurnAroundIcon, TurnAroundAvailable, nullptr, TurnAroundExecute},
+	{MobileActionID::VehicleSkipOrder, "vehicle.skip_order", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_SKIP_ORDER, SkipOrderIcon, SkipOrderAvailable, nullptr, SkipOrderExecute},
+	{MobileActionID::VehicleFullLoad, "vehicle.full_load", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_FULL_LOAD, FullLoadIcon, FullLoadAvailable, FullLoadActive, FullLoadExecute},
+	{MobileActionID::CompanyBorrowMax, "company.borrow_max", MobileActionTargetType::Company, STR_MOBILE_ACTION_BORROW_MAX, FinanceIcon, BorrowMaxAvailable, nullptr, BorrowMaxExecute},
+	{MobileActionID::CompanyRepayMax, "company.repay_max", MobileActionTargetType::Company, STR_MOBILE_ACTION_REPAY_MAX, FinanceIcon, RepayMaxAvailable, nullptr, RepayMaxExecute},
 };
 static_assert(std::size(_mobile_actions) == to_underlying(MobileActionID::End));
 

@@ -25,6 +25,8 @@
     .\openttd-preview.ps1 -Preset phone -MobileUI on
     .\openttd-preview.ps1 -Mode play -Preset phone
     .\openttd-preview.ps1 -Resolution 2400x1080 -Scale 225   # match a specific phone
+    .\openttd-preview.ps1 -Preset phone -MobileUI on -Save src\mobile\regression\test.sav `
+        -Commands 'mobile_action company 0', 'mobile_action select 1'   # console commands before the screenshot
 #>
 [CmdletBinding()]
 param(
@@ -37,7 +39,8 @@ param(
     [string] $Save,                 # optional savegame to load instead of a new map
     [string] $BuildDir = (Join-Path $PSScriptRoot '..\..\build'),
     [string] $Config = 'RelWithDebInfo',
-    [int] $TimeoutSec = 90
+    [int] $TimeoutSec = 90,
+    [string[]] $Commands = @()      # console commands to run before each screenshot
 )
 $ErrorActionPreference = 'Stop'
 
@@ -110,7 +113,7 @@ try {
             $tag = "${name}_${res}_ui-$(if ($mobile) { 'mobile' } else { 'classic' })"
             $cfg = Join-Path $BuildDir "preview_shot_$name.cfg"
             Write-PreviewConfig $cfg $scl $mobile $true
-            "screenshot viewport no_con $tag" | Set-Content -Path $startScript -Encoding ascii
+            @($Commands) + "screenshot viewport no_con $tag" | Set-Content -Path $startScript -Encoding ascii
 
             $target = Join-Path $shotDir "$tag.png"
             Remove-Item $target -ErrorAction Ignore

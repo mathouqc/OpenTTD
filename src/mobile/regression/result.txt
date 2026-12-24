@@ -27,6 +27,14 @@ vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=0 going_to_d
 -- Full load on the current order, twice to toggle back
 vehicle.full_load: done
 vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=3 going_to_depot=false service_only=false shared_with=0
++ vehicle.start_stop (Start/stop)
++ vehicle.go_to_depot (Go to depot)
++ vehicle.service_at_depot (Service at depot)
+- vehicle.clone (Clone)
+- vehicle.clone_shared (Clone with shared orders)
++ vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load) [on]
 vehicle.full_load: done
 vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=0 going_to_depot=false service_only=false shared_with=0
 -- Skip order
@@ -37,8 +45,24 @@ vehicle.turn_around: done
 -- Send to depot, then for service only, then back to stopping there
 vehicle.go_to_depot: done
 vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=true service_only=false shared_with=0
++ vehicle.start_stop (Start/stop)
++ vehicle.go_to_depot (Go to depot) [on]
++ vehicle.service_at_depot (Service at depot)
+- vehicle.clone (Clone)
+- vehicle.clone_shared (Clone with shared orders)
++ vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load)
 vehicle.service_at_depot: done
 vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=true service_only=true shared_with=0
++ vehicle.start_stop (Start/stop)
++ vehicle.go_to_depot (Go to depot)
++ vehicle.service_at_depot (Service at depot) [on]
+- vehicle.clone (Clone)
+- vehicle.clone_shared (Clone with shared orders)
++ vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load)
 vehicle.go_to_depot: done
 vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=true service_only=false shared_with=0
 -- Clone the bus in the depot, then clone it sharing orders

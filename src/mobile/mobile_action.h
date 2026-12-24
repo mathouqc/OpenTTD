@@ -66,6 +66,7 @@ struct MobileAction {
 	StringID label; ///< Short text for a button.
 	SpriteID (*icon)(const MobileActionTarget &target); ///< Icon for a button; can depend on the target, e.g. the vehicle type.
 	bool (*is_available)(const MobileActionTarget &target); ///< Whether the action can be used on the target now, as the original button would be enabled.
+	bool (*is_active)(const MobileActionTarget &target); ///< Optional (nullptr): whether a toggle is on, so a button shows pressed and a click turns it off, as the original button is lowered.
 	bool (*execute)(const MobileActionTarget &target); ///< Posts the command; returns whether it succeeded (in multiplayer: whether the local test run did). Call it through ExecuteMobileAction, which checks availability first.
 
 	/**
@@ -76,6 +77,16 @@ struct MobileAction {
 	bool IsAvailable(const MobileActionTarget &target) const
 	{
 		return target.type == this->target_type && this->is_available(target);
+	}
+
+	/**
+	 * Whether this action is a toggle that is on for the target now.
+	 * @param target Target to check.
+	 * @return true if the action is available and on; clicking it then turns it off.
+	 */
+	bool IsActive(const MobileActionTarget &target) const
+	{
+		return this->is_active != nullptr && this->IsAvailable(target) && this->is_active(target);
 	}
 };
 

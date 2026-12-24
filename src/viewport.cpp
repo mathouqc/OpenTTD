@@ -99,6 +99,7 @@
 
 #include "table/strings.h"
 #include "table/string_colours.h"
+#include "mobile/mobile_selection_gui.h" // mobile-ui fork
 
 #include "safeguards.h"
 
@@ -2509,6 +2510,7 @@ bool HandleViewportClicked(const Viewport &vp, int x, int y)
 		return true;
 	}
 
+	if (v == nullptr) MobileEmptyMapPressed(); // mobile-ui fork
 	if (CheckClickOnViewportSign(vp, x, y)) return true;
 	bool result = CheckClickOnLandscape(vp, x, y);
 
@@ -2516,7 +2518,9 @@ bool HandleViewportClicked(const Viewport &vp, int x, int y)
 		Debug(Facility::Misc, Severity::Warning, "Vehicle {} (index {}) at {}", v->unitnumber, v->index, fmt::ptr(v));
 		if (IsCompanyBuildableVehicleType(v)) {
 			v = v->First();
-			if (_ctrl_pressed && v->owner == _local_company) {
+			if (_settings_client.gui.mobile_ui) { // mobile-ui fork
+				MobileSelectVehicle(v);
+			} else if (_ctrl_pressed && v->owner == _local_company) {
 				StartStopVehicle(v, true);
 			} else {
 				ShowVehicleViewWindow(v);
