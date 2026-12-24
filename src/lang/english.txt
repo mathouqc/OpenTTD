@@ -1824,8 +1824,6 @@ STR_CONFIG_SETTING_SHOW_TRACK_RESERVATION_HELPTEXT              :Give reserved t
 
 STR_CONFIG_SETTING_PERSISTENT_BUILDINGTOOLS                     :Keep building tools active after usage: {STRING2}
 STR_CONFIG_SETTING_PERSISTENT_BUILDINGTOOLS_HELPTEXT            :Keep the building tools for bridges, tunnels, etc. open after use
-STR_CONFIG_SETTING_MOBILE_UI                                    :Mobile interface (experimental): {STRING2}
-STR_CONFIG_SETTING_MOBILE_UI_HELPTEXT                           :Use the simplified interface for touch screens and controllers that is being developed in this version. Turn it off to return to the original interface
 
 STR_CONFIG_SETTING_AUTO_REMOVE_SIGNALS                          :Automatically remove signals during rail construction: {STRING2}
 STR_CONFIG_SETTING_AUTO_REMOVE_SIGNALS_HELPTEXT                 :Automatically remove signals during rail construction if the signals are in the way. Note that this can potentially lead to train crashes
@@ -6073,3 +6071,7 @@ STR_BADGE_CONFIG_FILTERS                                        :{WHITE}Badge Fi
 STR_BADGE_CONFIG_PREVIEW                                        :Preview Image
 STR_BADGE_CONFIG_NAME                                           :Name
 STR_BADGE_FILTER_ANY_LABEL                                      :Any {STRING}
+
+# mobile-ui fork: keep all fork strings below this line, at the end of the file, where upstream rarely adds strings.
+STR_CONFIG_SETTING_MOBILE_UI                                    :Mobile interface (experimental): {STRING2}
+STR_CONFIG_SETTING_MOBILE_UI_HELPTEXT                           :Use the simplified interface for touch screens and controllers that is being developed in this version. Turn it off to return to the original interface
