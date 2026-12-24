@@ -43,6 +43,11 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
   - Still to do: highlight the selected vehicle on the map; stations and towns (need their own actions first).
   - Phone test feedback: the bar feels fine. Fixed: dragging the map no longer closes it, only a tap on empty map does; in the Android app tooltips default to right click only, since a tap leaves the cursor in place and hover tooltips covered the buttons.
 
+## Text size (between Phase 3 steps, 2026-12-24)
+- Graphics packs with large interface icons (abase) force a small interface size, which made text too small. New setting Interface > General > "Text size" (`gui.text_scale`, 50-200%, `src/mobile/mobile_text_scale.cpp`) multiplies the resizable fonts only; 125% by default in the Android app, 100% on PC. Hooks: one line in `GetFontCacheFontSize` (`fontcache.cpp`), the setting entry in `settingentry_gui.cpp`, an include in `settings_table.cpp`. The traditional sprite font is not affected.
+- The Android build had no FreeType, so it could only use the sprite font; `freetype` is now in `os/android/vcpkg/vcpkg.json`. Without fontconfig there is no fallback font search for scripts the OpenTTD fonts do not cover.
+- Phone test: the smooth font is a clear win. With text size away from 100%, buttons sized from icons and buttons sized from text no longer match (some too small, some too big). Parked: staying on OpenGFX for now; revisit large-icon packs (abase) later.
+
 ## Phase 4: context side panel (plan item 2)
 - One docked panel, two levels (summary, then details); first trains, then stations, then towns.
 - Reuse existing window content inside the panel before redesigning it.

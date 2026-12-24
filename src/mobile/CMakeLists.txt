@@ -6,6 +6,8 @@ add_files(
     mobile_action_console.h
     mobile_selection_gui.cpp
     mobile_selection_gui.h
+    mobile_text_scale.cpp
+    mobile_text_scale.h
 )
 
 add_test_files(

@@ -3,6 +3,11 @@
   "name": "openttd-android",
   "description": "mobile-ui fork: libraries for the Android build. Same baseline as the root vcpkg.json.",
   "dependencies": [
+    {
+      "name": "freetype",
+      "default-features": false,
+      "features": ["png", "zlib"]
+    },
     "liblzma",
     "libpng",
     "lzo",

@@ -57,6 +57,8 @@
 #include "aircraft.h"
 #include "aircraft_cmd.h"
 
+#include "mobile/mobile_text_scale.h" // mobile-ui fork
+
 #include "table/strings.h"
 #include "table/settings.h"
 
