@@ -11,7 +11,9 @@
 #define MOBILE_TOUCH_H
 
 #include <array>
+#include <cstdint>
 #include <optional>
+#include <utility>
 
 /** Kind of touch screen event, as the video driver reports it. */
 enum class MobileTouchEvent : uint8_t {
@@ -51,6 +53,6 @@ private:
 	float Distance() const;
 };
 
-void MobileHandleTouch(MobileTouchEvent event, int64_t finger, float x, float y);
+void MobileHandleTouch(MobileTouchEvent event, int64_t finger, float x, float y, int fingers_down);
 
 #endif /* MOBILE_TOUCH_H */

@@ -66,3 +66,27 @@ TEST_CASE("MobilePinchTracker - midpoint, lifting a finger, and a third finger")
 	pinch.Reset();
 	CHECK_FALSE(pinch.IsPinching());
 }
+
+TEST_CASE("MobilePinchTracker - fingers landing on the same spot")
+{
+	MobilePinchTracker pinch;
+	pinch.FingerDown(1, 100, 100);
+	CHECK(pinch.FingerDown(2, 100, 100)); // 0 px apart
+	CHECK(pinch.FingerMotion(2, 110, 100) == 0); // first separation sets the base: 10 px
+	CHECK(pinch.FingerMotion(2, 115, 100) == 1); // 15 px: one step in
+}
+
+TEST_CASE("MobilePinchTracker - lifting the first finger keeps the second")
+{
+	MobilePinchTracker pinch;
+	pinch.FingerDown(1, 0, 0);
+	pinch.FingerDown(2, 100, 0);
+	pinch.FingerUp(1);
+	CHECK_FALSE(pinch.IsPinching());
+	CHECK(pinch.FingerMotion(2, 300, 0) == 0);
+
+	/* The second finger pairs with a new one. */
+	CHECK(pinch.FingerDown(3, 200, 0)); // 100 px from finger 2
+	CHECK(pinch.Midpoint() == std::pair<float, float>(250, 0));
+	CHECK(pinch.FingerMotion(3, 150, 0) == 1); // 150 px
+}

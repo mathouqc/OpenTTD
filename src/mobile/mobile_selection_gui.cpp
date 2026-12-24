@@ -242,6 +242,12 @@ struct MobileSelectionWindow : Window {
 		switch (widget) {
 			case WID_MS_INFO:
 				size.width = std::max<uint>(size.width, ScaleGUITrad(160));
+				{
+					/* Wide enough for the profit line with large amounts. */
+					uint64_t max_value = GetParamMaxValue(1'000'000);
+					StringID profit = TimerGameEconomy::UsingWallclockUnits() ? STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD : STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR;
+					size.width = std::max(size.width, GetStringBoundingBox(GetString(profit, max_value, max_value)).width + WidgetDimensions::scaled.framerect.Horizontal());
+				}
 				size.height = std::max<uint>(size.height, 3 * GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.framerect.Vertical());
 				break;
 
@@ -289,9 +295,9 @@ struct MobileSelectionWindow : Window {
 				status = status.Indent(flag_size.width + WidgetDimensions::scaled.hsep_normal, rtl);
 				DrawString(status.left, status.right, status.top, GetMobileVehicleStatus(v), TextColour::Black);
 
-				/* Same line as the original details window. */
+				/* Same line as the original details window, without its "min. performance" part, to save space. */
 				StringID profit = TimerGameEconomy::UsingWallclockUnits() ? STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD : STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR;
-				DrawString(tr.left, tr.right, top + 2 * line, GetString(profit, v->GetDisplayProfitThisYear(), v->GetDisplayProfitLastYear()));
+				DrawString(tr.left, tr.right, top + 2 * line, GetString(profit, v->GetDisplayProfitThisYear(), v->GetDisplayProfitLastYear()), TextColour::Black);
 				break;
 			}
 
@@ -455,8 +461,10 @@ void MobileClearSelection()
  */
 void MobileDrawSelectionHighlight(const Viewport &vp, DrawPixelInfo dp, int x, int y)
 {
+	if (!_settings_client.gui.mobile_ui) return;
+	/* Same check as the bar: a sold vehicle's pool slot may already hold something else. */
 	const Vehicle *v = Vehicle::GetIfValid(GetMobileSelectedVehicle());
-	if (v == nullptr) return;
+	if (v == nullptr || !v->IsPrimaryVehicle()) return;
 
 	/* Draw in screen coordinates. */
 	dp.left = x;

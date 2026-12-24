@@ -9,9 +9,13 @@
  * @file mobile_touch.cpp Touch gestures of the mobile-ui fork: pinch to zoom.
  *
  * The video driver turns the first finger into mouse events, so one finger already taps and drags
- * the map. This file follows all fingers: when a second one lands, the first finger's mouse press
- * is released (so the map stops following it) and the change in distance between the two fingers
- * zooms the main view around their midpoint.
+ * the map. This file follows the first two fingers: when a second one lands, the first finger's
+ * mouse press is released (so the map stops following it) and the change in distance between the
+ * two fingers zooms the main view around their midpoint.
+ *
+ * Known limits: the first finger's press is handled before the second finger lands, so a pinch that
+ * starts on a vehicle or button also taps it; and the finger left on the screen after a pinch does
+ * not drag the map until it is lifted.
  */
 
 #include "../stdafx.h"
@@ -20,6 +24,7 @@
 #include "../gfx_func.h"
 #include "../openttd.h"
 #include "../settings_type.h"
+#include "../tilehighlight_func.h"
 #include "../viewport_func.h"
 #include "../window_func.h"
 #include "../window_gui.h"
@@ -61,7 +66,12 @@ int MobilePinchTracker::FingerMotion(int64_t id, float x, float y)
 		finger->x = x;
 		finger->y = y;
 	}
-	if (!this->IsPinching() || this->base_distance < 1) return 0;
+	if (!this->IsPinching()) return 0;
+	if (this->base_distance < 1) {
+		/* The fingers landed on the same spot: measure from where they first separate. */
+		this->base_distance = this->Distance();
+		return 0;
+	}
 
 	int steps = 0;
 	float distance = this->Distance();
@@ -122,12 +132,12 @@ static void ZoomMainViewAt(bool in, Point pt)
 	ZoomInOrOutToCursorWindow(in, w);
 	_cursor.pos = cursor;
 
-	/* Away from the map's tiles the original does not zoom; zoom around the centre instead. */
+	/* With the point away from the map's tiles the original does not zoom; zoom around the centre of the view instead. */
 	if (w->viewport->zoom == before) DoZoomInOutWindow(in ? ZOOM_IN : ZOOM_OUT, w);
 }
 
 static MobilePinchTracker _pinch; ///< Fingers on the screen.
-static bool _pinch_zooms_map = false; ///< Whether the current pinch started over the map, rather than over a window.
+static bool _pinch_zooms_map = false; ///< Whether the fingers' midpoint was over the map, rather than over a window, when the pinch started.
 
 /**
  * Handle a touch screen event from the video driver.
@@ -135,8 +145,9 @@ static bool _pinch_zooms_map = false; ///< Whether the current pinch started ove
  * @param finger Identifier of the finger.
  * @param x Horizontal position in pixels.
  * @param y Vertical position in pixels.
+ * @param fingers_down Number of fingers on the screen after this event, as the video driver counts them.
  */
-void MobileHandleTouch(MobileTouchEvent event, int64_t finger, float x, float y)
+void MobileHandleTouch(MobileTouchEvent event, int64_t finger, float x, float y, int fingers_down)
 {
 	if (!_settings_client.gui.mobile_ui || _game_mode == GameMode::Menu) {
 		_pinch.Reset();
@@ -145,8 +156,13 @@ void MobileHandleTouch(MobileTouchEvent event, int64_t finger, float x, float y)
 
 	switch (event) {
 		case MobileTouchEvent::Down:
+			/* Alone on the screen: forget fingers whose release was missed, e.g. when the app went to the background. */
+			if (fingers_down <= 1) _pinch.Reset();
 			if (!_pinch.FingerDown(finger, x, y)) break;
-			/* Second finger: stop the first finger's mouse drag, and keep the selection. */
+			/* Second finger. A build or demolish drag started by the first finger would be carried out
+			 * when its press is released below; cancel the tool instead. */
+			if (_special_mouse_mode == SpecialMouseMode::Sizing || _special_mouse_mode == SpecialMouseMode::Dragging) ResetObjectToPlace();
+			/* Stop the first finger's mouse drag, and keep the selection. */
 			_left_button_down = false;
 			_left_button_clicked = false;
 			MobileCancelEmptyMapTap();

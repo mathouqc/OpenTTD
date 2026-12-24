@@ -496,11 +496,12 @@ bool VideoDriver_SDL_Base::PollEvent()
 			HandleMouseEvents();
 			break;
 
-		case SDL_FINGERDOWN: // mobile-ui fork: pinch to zoom
+		case SDL_FINGERDOWN: // mobile-ui fork: pinch to zoom, on touch screens only (not trackpads or mouse-made touches)
 		case SDL_FINGERUP:
 		case SDL_FINGERMOTION:
+			if (ev.tfinger.touchId == SDL_MOUSE_TOUCHID || SDL_GetTouchDeviceType(ev.tfinger.touchId) != SDL_TOUCH_DEVICE_DIRECT) break;
 			MobileHandleTouch(ev.type == SDL_FINGERDOWN ? MobileTouchEvent::Down : ev.type == SDL_FINGERUP ? MobileTouchEvent::Up : MobileTouchEvent::Motion,
-					ev.tfinger.fingerId, ev.tfinger.x * _screen.width, ev.tfinger.y * _screen.height);
+					ev.tfinger.fingerId, ev.tfinger.x * _screen.width, ev.tfinger.y * _screen.height, SDL_GetNumTouchFingers(ev.tfinger.touchId));
 			break;
 
 		case SDL_QUIT:
