@@ -1,4 +1,4 @@
-package org.openttd.mobileui;
+package io.github.mathouqc.openttdmobile;
 
 import android.content.pm.PackageInfo;
 import android.content.res.AssetManager;
@@ -37,7 +37,7 @@ public class OpenTTDActivity extends SDLActivity {
 
     /**
      * Command-line arguments for testing, from the launch intent:
-     * adb shell am start -n org.openttd.mobileui/.OpenTTDActivity -e args "-d misc=3"
+     * adb shell am start -n io.github.mathouqc.openttdmobile/.OpenTTDActivity -e args "-d misc=3"
      * Only in APKs built with build-android.ps1 -LaunchArgs: the activity is
      * exported (launcher), so any app could otherwise start the game with e.g.
      * -n (join a server) or -c (another config).

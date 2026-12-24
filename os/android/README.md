@@ -37,14 +37,14 @@ Minimum Android 11 (API 30): from 11 on, other apps cannot read
 `Android/data`, which holds `secrets.cfg` and `private.cfg`. Android backup is
 off for the same reason. Launch arguments (`-e args`) only work in APKs built with `-LaunchArgs`.
 
-Everything is in `/sdcard/Android/data/org.openttd.mobileui/files`:
+Everything is in `/sdcard/Android/data/io.github.mathouqc.openttdmobile/files`:
 `game/` (unpacked data), `.config/openttd/openttd.cfg`, and saves and
 screenshots under `.local/share/openttd/`.
 
 ```sh
 adb logcat -s OpenTTD SDL SDL/APP                       # game output
-adb shell am start -S -n org.openttd.mobileui/.OpenTTDActivity -e args "'-g -G 12345'"
-adb pull /sdcard/Android/data/org.openttd.mobileui/files/.local/share/openttd/save
+adb shell am start -S -n io.github.mathouqc.openttdmobile/.OpenTTDActivity -e args "'-g -G 12345'"
+adb pull /sdcard/Android/data/io.github.mathouqc.openttdmobile/files/.local/share/openttd/save
 ```
 
 ## Phase 1 results (emulator, Android 17, 2400x1080)
