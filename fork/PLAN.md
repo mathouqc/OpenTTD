@@ -29,10 +29,15 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
 - One action = name, icon, availability check, and the existing command it runs.
 - Start with ~10 high-value actions now hidden behind Ctrl (clone vehicle, full load, max loan, start/stop, join station...).
 - Test: each action gives the same result as the old Ctrl-click path.
+- Done (2026-12-24): `src/mobile/mobile_action.*` with 10 actions: vehicle start/stop, go to depot, service at depot, clone, clone with shared orders, turn around, skip order, full load (current order); borrow maximum, repay loan. Join station is a build-tool modifier, so it moves to Phase 7.
+  - Console command `mobile_action list|run|state|vehicles|company` (`src/mobile/mobile_action_console.cpp`) runs actions without buttons.
+  - Tests: unit tests in `src/mobile/mobile_action_test.cpp`; ctest `mobile_actions` loads `src/mobile/regression/test.sav`, runs every action and compares the state before and after with `result.txt`. `make_test_save.ps1` rebuilds the save if needed.
 
 ## Phase 3: visible context actions (plan item 1)
 - Selecting a vehicle, station or town shows a small action strip with 3-5 actions.
 - Test: common tasks take fewer clicks; nothing needs Ctrl anymore.
+- First add an optional "is active" state to actions (from the Phase 2 review): "Go to depot" and "Full load" are toggles, and the original shows them as pressed buttons when on; the strip must too, or clicking cancels with nothing on screen saying so.
+- Give "Full load" its own icon (it uses a cargo icon as a placeholder).
 
 ## Phase 4: context side panel (plan item 2)
 - One docked panel, two levels (summary, then details); first trains, then stations, then towns.

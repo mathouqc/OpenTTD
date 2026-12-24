@@ -6075,3 +6075,15 @@ STR_BADGE_FILTER_ANY_LABEL                                      :Any {STRING}
 # mobile-ui fork: keep all fork strings below this line, at the end of the file, where upstream rarely adds strings.
 STR_CONFIG_SETTING_MOBILE_UI                                    :Mobile interface (experimental): {STRING2}
 STR_CONFIG_SETTING_MOBILE_UI_HELPTEXT                           :Use the simplified interface for touch screens and controllers that is being developed in this version. Turn it off to return to the original interface
+
+# Mobile actions (src/mobile/mobile_action.cpp)
+STR_MOBILE_ACTION_START_STOP                                    :Start/stop
+STR_MOBILE_ACTION_GO_TO_DEPOT                                   :Go to depot
+STR_MOBILE_ACTION_SERVICE_AT_DEPOT                              :Service at depot
+STR_MOBILE_ACTION_CLONE                                         :Clone
+STR_MOBILE_ACTION_CLONE_SHARED                                  :Clone with shared orders
+STR_MOBILE_ACTION_TURN_AROUND                                   :Turn around
+STR_MOBILE_ACTION_SKIP_ORDER                                    :Skip order
+STR_MOBILE_ACTION_FULL_LOAD                                     :Full load
+STR_MOBILE_ACTION_BORROW_MAX                                    :Borrow maximum
+STR_MOBILE_ACTION_REPAY_MAX                                     :Repay loan

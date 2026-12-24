@@ -1,0 +1,61 @@
+# mobile-ui fork: steps of the mobile_actions test (run_test.cmake). Each
+# action is run as its button would, and the state it changes is printed
+# before and after. The output must match result.txt.
+# Vehicle 1 is a bus running between two stops; vehicle 2 is the same bus
+# stopped in the depot. Company 0 owns both.
+script mobile_actions.log
+mobile_action company 0
+mobile_action vehicles
+echo "-- Available actions: running bus, then bus stopped in the depot"
+mobile_action list 1
+mobile_action list 2
+echo "-- Start and stop"
+mobile_action state 1
+mobile_action run vehicle.start_stop 1
+mobile_action state 1
+mobile_action run vehicle.start_stop 1
+mobile_action state 1
+echo "-- Full load on the current order, twice to toggle back"
+mobile_action run vehicle.full_load 1
+mobile_action state 1
+mobile_action run vehicle.full_load 1
+mobile_action state 1
+echo "-- Skip order"
+mobile_action run vehicle.skip_order 1
+mobile_action state 1
+echo "-- Turn around"
+mobile_action run vehicle.turn_around 1
+echo "-- Send to depot, then for service only, then back to stopping there"
+mobile_action run vehicle.go_to_depot 1
+mobile_action state 1
+mobile_action run vehicle.service_at_depot 1
+mobile_action state 1
+mobile_action run vehicle.go_to_depot 1
+mobile_action state 1
+echo "-- Clone the bus in the depot, then clone it sharing orders"
+mobile_action state 2
+mobile_action run vehicle.clone 2
+mobile_action run vehicle.clone_shared 2
+mobile_action vehicles
+mobile_action state 2
+mobile_action state 3
+mobile_action state 4
+echo "-- Company actions"
+mobile_action list
+mobile_action state
+mobile_action run company.borrow_max
+mobile_action state
+mobile_action run company.repay_max
+mobile_action state
+echo "-- Not available: clone outside a depot, depot and turn around inside one"
+mobile_action run vehicle.clone 1
+mobile_action run vehicle.go_to_depot 2
+mobile_action run vehicle.turn_around 2
+echo "-- Errors: unknown action, unknown vehicle, too many arguments"
+mobile_action run vehicle.no_such_action 1
+mobile_action run vehicle.start_stop 9999
+mobile_action state 1 2
+echo "-- Not available: another company's vehicle"
+mobile_action company 1
+mobile_action run vehicle.start_stop 1
+script

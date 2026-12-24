@@ -1,0 +1,73 @@
+Console log output started to 'mobile_actions.log'.
+1: Road Vehicle #1
+2: Road Vehicle #2
+-- Available actions: running bus, then bus stopped in the depot
++ vehicle.start_stop (Start/stop)
++ vehicle.go_to_depot (Go to depot)
++ vehicle.service_at_depot (Service at depot)
+- vehicle.clone (Clone)
+- vehicle.clone_shared (Clone with shared orders)
++ vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load)
++ vehicle.start_stop (Start/stop)
+- vehicle.go_to_depot (Go to depot)
+- vehicle.service_at_depot (Service at depot)
++ vehicle.clone (Clone)
++ vehicle.clone_shared (Clone with shared orders)
+- vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load)
+-- Start and stop
+vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=0 going_to_depot=false service_only=false shared_with=0
+vehicle.start_stop: done
+vehicle 1: owner=0 stopped=true orders=2 current_order=1 load_type=0 going_to_depot=false service_only=false shared_with=0
+vehicle.start_stop: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=0 going_to_depot=false service_only=false shared_with=0
+-- Full load on the current order, twice to toggle back
+vehicle.full_load: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=3 going_to_depot=false service_only=false shared_with=0
+vehicle.full_load: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=0 going_to_depot=false service_only=false shared_with=0
+-- Skip order
+vehicle.skip_order: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=0
+-- Turn around
+vehicle.turn_around: done
+-- Send to depot, then for service only, then back to stopping there
+vehicle.go_to_depot: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=true service_only=false shared_with=0
+vehicle.service_at_depot: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=true service_only=true shared_with=0
+vehicle.go_to_depot: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=true service_only=false shared_with=0
+-- Clone the bus in the depot, then clone it sharing orders
+vehicle 2: owner=0 stopped=true orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=0
+vehicle.clone: done
+vehicle.clone_shared: done
+1: Road Vehicle #1
+2: Road Vehicle #2
+3: Road Vehicle #3
+4: Road Vehicle #4
+vehicle 2: owner=0 stopped=true orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=1
+vehicle 3: owner=0 stopped=true orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=0
+vehicle 4: owner=0 stopped=true orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=1
+-- Company actions
++ company.borrow_max (Borrow maximum)
++ company.repay_max (Repay loan)
+company 0: loan=100000 max_loan=300000
+company.borrow_max: done
+company 0: loan=300000 max_loan=300000
+company.repay_max: done
+company 0: loan=30000 max_loan=300000
+-- Not available: clone outside a depot, depot and turn around inside one
+Action 'vehicle.clone' is not available for this target.
+Action 'vehicle.go_to_depot' is not available for this target.
+Action 'vehicle.turn_around' is not available for this target.
+-- Errors: unknown action, unknown vehicle, too many arguments
+Unknown action 'vehicle.no_such_action'. 'mobile_action list' shows them.
+'9999' is not a vehicle ID.
+Too many arguments: give at most one vehicle ID.
+-- Not available: another company's vehicle
+Action 'vehicle.start_stop' is not available for this target.
+Console log file closed.
