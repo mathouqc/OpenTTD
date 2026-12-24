@@ -19,8 +19,10 @@
 #include "mobile_selection_gui.h"
 #include "../aircraft.h"
 #include "../company_func.h"
+#include "../core/backup_type.hpp"
 #include "../core/geometry_func.hpp"
 #include "../gfx_func.h"
+#include "../palette_func.h"
 #include "../settings_type.h"
 #include "../strings_func.h"
 #include "../train.h"
@@ -122,6 +124,22 @@ static std::vector<std::string_view> SplitWords(std::string_view text)
 	return words;
 }
 
+/**
+ * Call a function for each part of a vehicle that the map highlight marks: every part of a train or
+ * road vehicle, so the whole length is marked; only the vehicle itself for ships and aircraft, whose
+ * other parts are a shadow and a rotor.
+ * @param v Front of the vehicle.
+ * @param func Function to call with each part.
+ */
+template <typename F>
+static void ForEachHighlightedPart(const Vehicle *v, F func)
+{
+	for (const Vehicle *u = v; u != nullptr; u = (v->type == VehicleType::Train || v->type == VehicleType::Road) ? u->Next() : nullptr) {
+		if (u->vehstatus.Test(VehState::Hidden) || u->coord.left == INVALID_COORD) continue;
+		func(u);
+	}
+}
+
 /** Bar at the bottom of the screen for the selected vehicle. */
 struct MobileSelectionWindow : Window {
 	VehicleID vehicle = VehicleID::Invalid(); ///< Selected vehicle.
@@ -143,6 +161,20 @@ struct MobileSelectionWindow : Window {
 			if (action.target_type == MobileActionTargetType::Vehicle) this->actions.push_back(&action);
 		}
 		this->InitNested(0);
+		this->MarkHighlightDirty();
+	}
+
+	void Close(int data = 0) override
+	{
+		this->MarkHighlightDirty();
+		this->Window::Close(data);
+	}
+
+	/** Redraw the map where the selected vehicle is, to draw or remove its highlight. */
+	void MarkHighlightDirty() const
+	{
+		const Vehicle *v = this->GetVehicle();
+		if (v != nullptr) ForEachHighlightedPart(v, [](const Vehicle *u) { u->MarkAllViewportsDirty(); });
 	}
 
 	/** @return The selected vehicle, or nullptr if it is gone. */
@@ -164,7 +196,9 @@ struct MobileSelectionWindow : Window {
 	 */
 	void SetVehicle(VehicleID vehicle)
 	{
+		this->MarkHighlightDirty();
 		this->vehicle = vehicle;
+		this->MarkHighlightDirty();
 		this->pending_tap.reset();
 		this->SetDirty();
 	}
@@ -408,6 +442,48 @@ void MobileCancelEmptyMapTap()
 void MobileClearSelection()
 {
 	CloseWindowById(WindowClass::MobileSelection, 0);
+}
+
+/**
+ * Draw corner marks around each part of the selected vehicle in a viewport, on top of everything
+ * including signs. They stay inside the vehicle's own bounding box, which the vehicle redraws when
+ * it moves, so they leave no trail.
+ * @param vp Viewport being drawn.
+ * @param dp Drawing area of the viewport, not zoomed.
+ * @param x Screen position of the left of the drawing area.
+ * @param y Screen position of the top of the drawing area.
+ */
+void MobileDrawSelectionHighlight(const Viewport &vp, DrawPixelInfo dp, int x, int y)
+{
+	const Vehicle *v = Vehicle::GetIfValid(GetMobileSelectedVehicle());
+	if (v == nullptr) return;
+
+	/* Draw in screen coordinates. */
+	dp.left = x;
+	dp.top = y;
+	AutoRestoreBackup dpi_backup(_cur_dpi, &dp);
+
+	const int thickness = std::max(1, ScaleGUITrad(1));
+	ForEachHighlightedPart(v, [&](const Vehicle *u) {
+		/* Bounding box on the screen, one pixel inside so rounding cannot leave a trail. */
+		int left = UnScaleByZoom(u->coord.left - vp.virtual_left, vp.zoom) + vp.left + 1;
+		int top = UnScaleByZoom(u->coord.top - vp.virtual_top, vp.zoom) + vp.top + 1;
+		int right = UnScaleByZoomLower(u->coord.right - vp.virtual_left, vp.zoom) + vp.left - 1;
+		int bottom = UnScaleByZoomLower(u->coord.bottom - vp.virtual_top, vp.zoom) + vp.top - 1;
+		if (right - left < 2 * thickness || bottom - top < 2 * thickness) return;
+
+		int length = std::max(2 * thickness, std::min(right - left, bottom - top) / 3);
+		for (bool at_left : {true, false}) {
+			for (bool at_top : {true, false}) {
+				int cx = at_left ? left : right - thickness + 1;
+				int cy = at_top ? top : bottom - thickness + 1;
+				int hx = at_left ? left : right - length + 1;
+				int vy = at_top ? top : bottom - length + 1;
+				GfxFillRect(hx, cy, hx + length - 1, cy + thickness - 1, PC_WHITE); // horizontal arm
+				GfxFillRect(cx, vy, cx + thickness - 1, vy + length - 1, PC_WHITE); // vertical arm
+			}
+		}
+	});
 }
 
 /** @return The selected vehicle, or VehicleID::Invalid() if none is. */

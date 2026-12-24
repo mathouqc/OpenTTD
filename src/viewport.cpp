@@ -1872,6 +1872,8 @@ void ViewportDoDraw(const Viewport &vp, int left, int top, int right, int bottom
 		ViewportDrawStrings(zoom, &_vd.string_sprites_to_draw);
 	}
 
+	MobileDrawSelectionHighlight(vp, dp, x, y); // mobile-ui fork: on top of signs, so a vehicle under one still shows
+
 	_vd.string_sprites_to_draw.clear();
 	_vd.tile_sprites_to_draw.clear();
 	_vd.parent_sprites_to_draw.clear();

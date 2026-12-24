@@ -10,12 +10,15 @@
 #ifndef MOBILE_SELECTION_GUI_H
 #define MOBILE_SELECTION_GUI_H
 
+#include "../gfx_type.h"
 #include "../vehicle_type.h"
+#include "../viewport_type.h"
 
 void MobileSelectVehicle(const Vehicle *v);
 void MobileClearSelection();
 void MobileEmptyMapPressed();
 void MobileCancelEmptyMapTap();
 VehicleID GetMobileSelectedVehicle();
+void MobileDrawSelectionHighlight(const Viewport &vp, DrawPixelInfo dp, int x, int y);
 
 #endif /* MOBILE_SELECTION_GUI_H */

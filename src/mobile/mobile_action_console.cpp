@@ -25,6 +25,7 @@
 #include "../strings_func.h"
 #include "../vehicle_base.h"
 #include "../viewport_func.h"
+#include "../window_func.h"
 #include "../table/strings.h"
 
 #include "../safeguards.h"
@@ -113,6 +114,8 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 			const Vehicle *v = Vehicle::Get(target->vehicle);
 			MobileSelectVehicle(v);
 			ScrollMainWindowTo(v->x_pos, v->y_pos, v->z_pos, true);
+			/* Move the view now rather than at the next frame, so a screenshot taken right after shows the vehicle. */
+			UpdateViewportPosition(GetMainWindow(), 0);
 		}
 		return true;
 	}
