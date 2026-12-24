@@ -19,6 +19,7 @@
 #include "../fileio_func.h"
 #include "../framerate_type.h"
 #include "../window_func.h"
+#include "../mobile/mobile_touch.h" // mobile-ui fork
 #include "sdl2_v.h"
 #include <SDL.h>
 #ifdef __EMSCRIPTEN__
@@ -493,6 +494,13 @@ bool VideoDriver_SDL_Base::PollEvent()
 				_right_button_down = false;
 			}
 			HandleMouseEvents();
+			break;
+
+		case SDL_FINGERDOWN: // mobile-ui fork: pinch to zoom
+		case SDL_FINGERUP:
+		case SDL_FINGERMOTION:
+			MobileHandleTouch(ev.type == SDL_FINGERDOWN ? MobileTouchEvent::Down : ev.type == SDL_FINGERUP ? MobileTouchEvent::Up : MobileTouchEvent::Motion,
+					ev.tfinger.fingerId, ev.tfinger.x * _screen.width, ev.tfinger.y * _screen.height);
 			break;
 
 		case SDL_QUIT:

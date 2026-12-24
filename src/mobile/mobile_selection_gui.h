@@ -15,6 +15,7 @@
 void MobileSelectVehicle(const Vehicle *v);
 void MobileClearSelection();
 void MobileEmptyMapPressed();
+void MobileCancelEmptyMapTap();
 VehicleID GetMobileSelectedVehicle();
 
 #endif /* MOBILE_SELECTION_GUI_H */

@@ -8,10 +8,13 @@ add_files(
     mobile_selection_gui.h
     mobile_text_scale.cpp
     mobile_text_scale.h
+    mobile_touch.cpp
+    mobile_touch.h
 )
 
 add_test_files(
     mobile_action_test.cpp
+    mobile_touch_test.cpp
 )
 
 # Runs each action in a real game and checks it does what its original button does.

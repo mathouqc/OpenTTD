@@ -76,6 +76,7 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
 ## Android track
 - After Phase 1, rebuild the phone version at the end of each phase and playtest with your controller.
 - Touch gestures (from the Phase 3 phone test): pinch to zoom; long press to show a tooltip, since hover tooltips are off in the app.
+  - Pinch to zoom (2026-12-24, mobile interface only): `src/mobile/mobile_touch.cpp` follows SDL finger events; when a second finger lands it releases the first finger's mouse press, then each 1.5x change in finger distance zooms the main view one level around the midpoint. Only pinches that start over the map zoom. Hook: three finger event cases in `PollEvent` (`video/sdl2_v.cpp`). The finger logic has unit tests (`mobile_touch_test.cpp`).
 
 ## Risks to watch
 - Upstream changes to the window code: merge 16.x releases early and often.

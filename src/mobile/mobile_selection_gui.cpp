@@ -397,6 +397,13 @@ void MobileEmptyMapPressed()
 	if (w != nullptr) w->OnEmptyMapPressed();
 }
 
+/** A gesture took over the press on empty map: keep the selection when it ends. */
+void MobileCancelEmptyMapTap()
+{
+	MobileSelectionWindow *w = dynamic_cast<MobileSelectionWindow *>(FindWindowById(WindowClass::MobileSelection, 0));
+	if (w != nullptr) w->pending_tap.reset();
+}
+
 /** Clear the selection: close the selection bar. */
 void MobileClearSelection()
 {
