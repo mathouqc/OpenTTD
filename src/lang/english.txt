@@ -6092,5 +6092,7 @@ STR_MOBILE_ACTION_REPAY_MAX                                     :Repay loan
 
 # Selection bar (src/mobile/mobile_selection_gui.cpp)
 STR_MOBILE_SELECTION_DETAILS                                    :Details
-STR_MOBILE_SELECTION_DETAILS_TOOLTIP                            :{BLACK}Open the full window of the selected vehicle
+STR_MOBILE_SELECTION_DETAILS_TOOLTIP                            :{BLACK}Open the details of the selected vehicle: profit, reliability, cargo
+STR_MOBILE_SELECTION_WINDOW                                     :Window
+STR_MOBILE_SELECTION_WINDOW_TOOLTIP                             :{BLACK}Open the full window of the selected vehicle, with its orders, refit and other buttons
 STR_MOBILE_SELECTION_INFO_TOOLTIP                               :{BLACK}Centre the view on the selected vehicle

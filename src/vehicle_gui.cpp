@@ -2843,7 +2843,7 @@ static WindowDesc _nontrain_vehicle_details_desc(
  * Shows the vehicle details window of the given vehicle.
  * @param v The vehicle to show the window for.
  */
-static void ShowVehicleDetailsWindow(const Vehicle *v)
+void ShowVehicleDetailsWindow(const Vehicle *v) // mobile-ui fork: not static, the selection bar opens it
 {
 	CloseWindowById(WindowClass::VehicleOrders, v->index, false);
 	CloseWindowById(WindowClass::VehicleTimetable, v->index, false);

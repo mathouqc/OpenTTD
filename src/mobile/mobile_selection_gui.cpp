@@ -31,6 +31,7 @@
 #include "../window_gui.h"
 #include "../zoom_func.h"
 #include "../timer/timer.h"
+#include "../timer/timer_game_economy.h"
 #include "../timer/timer_window.h"
 #include "../table/sprites.h"
 #include "../table/strings.h"
@@ -39,8 +40,9 @@
 
 /** Widgets of the selection bar. */
 enum MobileSelectionWidgets : WidgetID {
-	WID_MS_INFO, ///< Name and status of the selected vehicle; click to centre the view on it.
-	WID_MS_DETAILS, ///< Open the original window.
+	WID_MS_INFO, ///< Name, status and profit of the selected vehicle; click to centre the view on it.
+	WID_MS_DETAILS, ///< Open the original details window (profit, reliability, cargo).
+	WID_MS_WINDOW, ///< Open the original vehicle window (orders, refit, ...).
 	WID_MS_CLOSE, ///< Clear the selection.
 	WID_MS_ACTIONS, ///< Action buttons, drawn by the window.
 };
@@ -206,7 +208,7 @@ struct MobileSelectionWindow : Window {
 		switch (widget) {
 			case WID_MS_INFO:
 				size.width = std::max<uint>(size.width, ScaleGUITrad(160));
-				size.height = std::max<uint>(size.height, 2 * GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.framerect.Vertical());
+				size.height = std::max<uint>(size.height, 3 * GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.framerect.Vertical());
 				break;
 
 			case WID_MS_ACTIONS: {
@@ -242,7 +244,7 @@ struct MobileSelectionWindow : Window {
 			case WID_MS_INFO: {
 				Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
 				int line = GetCharacterHeight(FontSize::Normal);
-				int top = CentreBounds(tr.top, tr.bottom, 2 * line);
+				int top = CentreBounds(tr.top, tr.bottom, 3 * line);
 				DrawString(tr.left, tr.right, top, GetString(STR_VEHICLE_NAME, v->index), TextColour::Black);
 
 				bool rtl = _current_text_dir == TD_RTL;
@@ -252,6 +254,10 @@ struct MobileSelectionWindow : Window {
 				DrawSpriteIgnorePadding(flag, PAL_NONE, status.WithWidth(flag_size.width, rtl), {AlignmentH::Centre, AlignmentV::Middle});
 				status = status.Indent(flag_size.width + WidgetDimensions::scaled.hsep_normal, rtl);
 				DrawString(status.left, status.right, status.top, GetMobileVehicleStatus(v), TextColour::Black);
+
+				/* Same line as the original details window. */
+				StringID profit = TimerGameEconomy::UsingWallclockUnits() ? STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD : STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR;
+				DrawString(tr.left, tr.right, top + 2 * line, GetString(profit, v->GetDisplayProfitThisYear(), v->GetDisplayProfitLastYear()));
 				break;
 			}
 
@@ -306,6 +312,10 @@ struct MobileSelectionWindow : Window {
 			}
 
 			case WID_MS_DETAILS:
+				ShowVehicleDetailsWindow(v);
+				break;
+
+			case WID_MS_WINDOW:
 				ShowVehicleViewWindow(v);
 				break;
 
@@ -350,6 +360,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_mobile_selection_wid
 		NWidget(NWID_HORIZONTAL),
 			NWidget(WWT_PANEL, Colours::Grey, WID_MS_INFO), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_MOBILE_SELECTION_INFO_TOOLTIP), EndContainer(),
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_MS_DETAILS), SetFill(0, 1), SetStringTip(STR_MOBILE_SELECTION_DETAILS, STR_MOBILE_SELECTION_DETAILS_TOOLTIP),
+			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_MS_WINDOW), SetFill(0, 1), SetStringTip(STR_MOBILE_SELECTION_WINDOW, STR_MOBILE_SELECTION_WINDOW_TOOLTIP),
 			NWidget(WWT_CLOSEBOX, Colours::Grey, WID_MS_CLOSE), SetFill(0, 1),
 		EndContainer(),
 		NWidget(WWT_PANEL, Colours::Grey, WID_MS_ACTIONS), SetFill(1, 0), EndContainer(),

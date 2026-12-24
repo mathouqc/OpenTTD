@@ -41,6 +41,7 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
 - Step 1, vehicles (2026-12-24): with the mobile interface on, clicking a vehicle on the map selects it instead of opening its window. A bar at the bottom (`src/mobile/mobile_selection_gui.cpp`) shows its name and status, all vehicle actions as labelled buttons (greyed when unavailable, pressed when on), "Details" for the original window, and a close button; clicking empty map clears it. Actions got the "is active" state. Hooks: `WindowClass::MobileSelection` in `window_type.h`, two lines in `HandleViewportClicked` (`viewport.cpp`).
   - Dev: `mobile_action select <vehicle>` selects from the console; `openttd-preview.ps1 -Save ... -Commands ...` runs console commands before the screenshot.
   - Still to do: highlight the selected vehicle on the map; stations and towns (need their own actions first).
+  - Vehicle details: the bar shows profit this year and last year; "Details" opens the original details window (profit, reliability, cargo) directly, and a new "Window" button opens the full vehicle window. Hook: `ShowVehicleDetailsWindow` in `vehicle_gui.cpp` is no longer static.
   - Phone test feedback: the bar feels fine. Fixed: dragging the map no longer closes it, only a tap on empty map does; in the Android app tooltips default to right click only, since a tap leaves the cursor in place and hover tooltips covered the buttons.
 
 ## Text size (between Phase 3 steps, 2026-12-24)
