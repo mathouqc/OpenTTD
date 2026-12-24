@@ -244,14 +244,12 @@ include(MSVCFilters)
 
 add_library(openttd_lib OBJECT ${GENERATED_SOURCE_FILES})
 if(ANDROID)
-    # mobile-ui fork: SDL's Java activity loads the game as libmain.so.
-    add_library(openttd SHARED)
-    set_target_properties(openttd PROPERTIES OUTPUT_NAME "main")
+    add_library(openttd SHARED) # mobile-ui fork: see src/os/android/CMakeLists.txt
 else()
     add_executable(openttd WIN32)
-    set_target_properties(openttd PROPERTIES OUTPUT_NAME "${BINARY_NAME}")
 endif()
 add_executable(openttd_test)
+set_target_properties(openttd PROPERTIES OUTPUT_NAME "${BINARY_NAME}")
 # All other files are added via target_sources()
 
 if(MSVC)
