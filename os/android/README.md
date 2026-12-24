@@ -35,7 +35,7 @@ later builds only recompile what changed.
 
 Minimum Android 11 (API 30): from 11 on, other apps cannot read
 `Android/data`, which holds `secrets.cfg` and `private.cfg`. Android backup is
-off for the same reason. Launch arguments (`-e args`) only work in debug builds.
+off for the same reason. Launch arguments (`-e args`) only work in APKs built with `-LaunchArgs`.
 
 Everything is in `/sdcard/Android/data/org.openttd.mobileui/files`:
 `game/` (unpacked data), `.config/openttd/openttd.cfg`, and saves and

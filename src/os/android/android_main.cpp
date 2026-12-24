@@ -10,7 +10,6 @@
 #include "../../stdafx.h"
 #include "../../openttd.h"
 #include "../../crashlog.h"
-#include "../../debug.h"
 #include "../../core/random_func.hpp"
 #include "../../string_func.h"
 
@@ -88,5 +87,11 @@ extern "C" __attribute__((visibility("default"))) int SDL_main(int argc, char *a
 
 	signal(SIGPIPE, SIG_IGN);
 
-	return openttd_main(params);
+	int ret = openttd_main(params);
+
+	/* End the whole process, as SDL's README-android advises. Android keeps the
+	 * process alive after SDL_main returns, and the next launch from the icon
+	 * would call SDL_main again with OpenTTD's state from this run still set
+	 * (e.g. _exit_game), so the game would close at once. */
+	exit(ret);
 }

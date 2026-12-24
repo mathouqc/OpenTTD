@@ -1,3 +1,6 @@
+#Requires -Version 7
+# PowerShell 7 (pwsh) only: Windows PowerShell 5.1 writes UTF-8 files with a
+# byte order mark, which OpenTTD's config reader does not skip.
 <#
 .SYNOPSIS
     Preview the mobile-ui fork of OpenTTD at phone and desktop sizes.

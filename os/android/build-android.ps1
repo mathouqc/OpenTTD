@@ -19,6 +19,7 @@
     .\build-android.ps1                    # x86_64, for the emulator
     .\build-android.ps1 -Abi arm64-v8a     # for a phone
     .\build-android.ps1 -Abi arm64-v8a -Install   # and install over USB
+    .\build-android.ps1 -LaunchArgs        # accept test arguments from adb (see README)
 #>
 [CmdletBinding()]
 param(
@@ -26,7 +27,8 @@ param(
     [ValidateSet('RelWithDebInfo', 'Release', 'Debug')] [string] $Config = 'RelWithDebInfo',
     [switch] $SkipNative,
     [switch] $SkipApk,
-    [switch] $Install
+    [switch] $Install,
+    [switch] $LaunchArgs    # let `adb shell am start ... -e args "..."` pass game arguments
 )
 $ErrorActionPreference = 'Stop'
 
@@ -110,7 +112,7 @@ if (Test-Path $javaHome) { $env:JAVA_HOME = $javaHome }
 $env:ANDROID_HOME = $sdk
 Push-Location $PSScriptRoot
 try {
-    Invoke-Checked 'gradle' { & .\gradlew.bat --console=plain assembleDebug "-PopenttdAbi=$Abi" "-PopenttdNdk=$($ndk.Name)" }
+    Invoke-Checked 'gradle' { & .\gradlew.bat --console=plain assembleDebug "-PopenttdAbi=$Abi" "-PopenttdNdk=$($ndk.Name)" "-PopenttdLaunchArgs=$($LaunchArgs.IsPresent.ToString().ToLower())" }
 } finally { Pop-Location }
 $apk = Get-ChildItem (Join-Path $PSScriptRoot 'app\build\outputs\apk\debug') -Filter '*.apk' | Select-Object -First 1
 Write-Host "APK: $($apk.FullName)"

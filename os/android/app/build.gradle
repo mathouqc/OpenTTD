@@ -20,6 +20,12 @@ android {
         ndk {
             abiFilters project.findProperty('openttdAbi') ?: 'arm64-v8a'
         }
+        // Accept test arguments from the launch intent (build-android.ps1 -LaunchArgs).
+        buildConfigField 'boolean', 'LAUNCH_ARGS', project.findProperty('openttdLaunchArgs') ?: 'false'
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     sourceSets {

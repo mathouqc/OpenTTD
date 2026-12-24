@@ -38,13 +38,13 @@ public class OpenTTDActivity extends SDLActivity {
     /**
      * Command-line arguments for testing, from the launch intent:
      * adb shell am start -n org.openttd.mobileui/.OpenTTDActivity -e args "-d misc=3"
-     * Debug builds only: the activity is exported (launcher), so in a release
-     * build any app could otherwise start the game with e.g. -n or -c.
+     * Only in APKs built with build-android.ps1 -LaunchArgs: the activity is
+     * exported (launcher), so any app could otherwise start the game with e.g.
+     * -n (join a server) or -c (another config).
      */
     @Override
     protected String[] getArguments() {
-        boolean debuggable = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        if (!debuggable || getIntent() == null) return new String[0];
+        if (!BuildConfig.LAUNCH_ARGS || getIntent() == null) return new String[0];
         String args = getIntent().getStringExtra("args");
         return args == null || args.trim().isEmpty() ? new String[0] : args.trim().split("\\s+");
     }
