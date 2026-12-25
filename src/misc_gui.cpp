@@ -38,7 +38,6 @@
 #include "pathfinder/water_regions.h"
 
 #include "widgets/misc_widget.h"
-#include "mobile/mobile_long_press.h" // mobile-ui fork
 #include "mobile/mobile_text_input.h" // mobile-ui fork
 
 #include "table/strings.h"
@@ -670,7 +669,7 @@ struct TooltipsWindow : public Window
 		/* We can show tooltips while dragging tools. These are shown as long as
 		 * we are dragging the tool. Normal tooltips work with hover or rmb. */
 		switch (this->close_cond) {
-			case TooltipCloseCondition::RightClick: if (!_right_button_down && !MobileKeepTooltip()) this->Close(); break; // mobile-ui fork: stays after a long press
+			case TooltipCloseCondition::RightClick: if (!_right_button_down) this->Close(); break;
 			case TooltipCloseCondition::Hover: if (!_mouse_hovering) this->Close(); break;
 			case TooltipCloseCondition::None: break;
 

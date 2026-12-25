@@ -20,7 +20,6 @@
 
 #include "../stdafx.h"
 #include "mobile_touch.h"
-#include "mobile_long_press.h"
 #include "mobile_selection_gui.h"
 #include "../gfx_func.h"
 #include "../openttd.h"
@@ -167,7 +166,6 @@ void MobileHandleTouch(MobileTouchEvent event, int64_t finger, float x, float y,
 			_left_button_down = false;
 			_left_button_clicked = false;
 			MobileCancelEmptyMapTap();
-			MobileLongPressCancel(); // A pinch starting on a button neither taps it nor shows its tooltip.
 			{
 				auto [mx, my] = _pinch.Midpoint();
 				_pinch_zooms_map = FindWindowFromPt(static_cast<int>(mx), static_cast<int>(my)) == GetMainWindow();
