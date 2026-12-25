@@ -4,6 +4,8 @@ add_files(
     mobile_action.h
     mobile_action_console.cpp
     mobile_action_console.h
+    mobile_long_press.cpp
+    mobile_long_press.h
     mobile_selection_gui.cpp
     mobile_selection_gui.h
     mobile_text_scale.cpp

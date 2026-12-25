@@ -19,6 +19,7 @@
 #include "../fileio_func.h"
 #include "../framerate_type.h"
 #include "../window_func.h"
+#include "../mobile/mobile_long_press.h" // mobile-ui fork
 #include "../mobile/mobile_text_input.h" // mobile-ui fork
 #include "../mobile/mobile_touch.h" // mobile-ui fork
 #include "sdl2_v.h"
@@ -470,6 +471,7 @@ bool VideoDriver_SDL_Base::PollEvent()
 		}
 
 		case SDL_MOUSEBUTTONDOWN:
+			if (ev.button.button == SDL_BUTTON_LEFT && ev.button.which == SDL_TOUCH_MOUSEID && MobileLongPressDown()) break; // mobile-ui fork: a finger on a button waits, so a long press shows its tooltip
 			if (_rightclick_emulate && SDL_GetModState() & KMOD_CTRL) {
 				ev.button.button = SDL_BUTTON_RIGHT;
 			}
@@ -490,6 +492,7 @@ bool VideoDriver_SDL_Base::PollEvent()
 			break;
 
 		case SDL_MOUSEBUTTONUP:
+			if (ev.button.button == SDL_BUTTON_LEFT && MobileLongPressUp()) break; // mobile-ui fork: replays a quick tap on a button, or ends its tooltip
 			if (_rightclick_emulate) {
 				_right_button_down = false;
 				_left_button_down = false;
