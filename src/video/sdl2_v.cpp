@@ -19,6 +19,7 @@
 #include "../fileio_func.h"
 #include "../framerate_type.h"
 #include "../window_func.h"
+#include "../mobile/mobile_text_input.h" // mobile-ui fork
 #include "../mobile/mobile_touch.h" // mobile-ui fork
 #include "sdl2_v.h"
 #include <SDL.h>
@@ -234,8 +235,14 @@ void VideoDriver_SDL_Base::ClaimMousePointer()
  */
 void VideoDriver_SDL_Base::EditBoxGainedFocus()
 {
-	if (!this->edit_box_focused) {
+	/* mobile-ui fork: in the mobile interface, only a tap opens the keyboard, and a tap reopens it after it was dismissed (text input stays active then). */
+	if (MobileEditBoxTapped()) {
 		SDL_StartTextInput();
+		this->edit_box_focused = true;
+		return;
+	}
+	if (!this->edit_box_focused) {
+		if (MobileShouldStartTextInput()) SDL_StartTextInput(); // mobile-ui fork: in the mobile interface, not on focus alone
 		this->edit_box_focused = true;
 	}
 }

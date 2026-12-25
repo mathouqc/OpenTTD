@@ -7,6 +7,8 @@ add_files(
     mobile_selection_gui.cpp
     mobile_selection_gui.h
     mobile_text_scale.cpp
+    mobile_text_input.cpp
+    mobile_text_input.h
     mobile_text_scale.h
     mobile_touch.cpp
     mobile_touch.h

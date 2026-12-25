@@ -76,6 +76,7 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
 
 ## Android track
 - After Phase 1, rebuild the phone version at the end of each phase and playtest with your controller.
+- Keyboard (2026-12-24, mobile interface only): windows that focus their text box on opening no longer pop up the on-screen keyboard; it opens on a tap on the text box, and a second tap reopens it after it was dismissed. The console keeps the original behaviour. `src/mobile/mobile_text_input.cpp`; hooks in `EditBoxGainedFocus` (`video/sdl2_v.cpp`) and `QueryString::ClickEditBox` (`misc_gui.cpp`).
 - Touch gestures (from the Phase 3 phone test): pinch to zoom; long press to show a tooltip, since hover tooltips are off in the app.
   - Pinch to zoom (2026-12-24, mobile interface only): `src/mobile/mobile_touch.cpp` follows SDL finger events; when a second finger lands it releases the first finger's mouse press, then each 1.5x change in finger distance zooms the main view one level around the midpoint. Only pinches that start over the map zoom. Hook: three finger event cases in `PollEvent` (`video/sdl2_v.cpp`). The finger logic has unit tests (`mobile_touch_test.cpp`). Touch screens only (no trackpads or mouse-made touches). A pinch during a build or demolish drag cancels the tool rather than building. Known limits: the first finger's press is handled before the pinch is recognised, so a pinch starting on a vehicle or button also taps it; the finger left after a pinch does not drag the map until lifted.
 
