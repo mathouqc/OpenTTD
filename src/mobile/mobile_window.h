@@ -29,7 +29,7 @@ bool MobileWindowDraggedOffSide(const Window *w);
 void MobileDrawCloseHint(const Window *w);
 
 /* Pure logic, unit tested. */
-bool MobileHiddenWidthCloses(int left, int width, int screen_width, int max_needed);
+bool MobileFingerAtSide(int x, int screen_width, int edge);
 int MobileFingerScrollPosition(int start_position, int finger_moved, int row_height);
 
 /* Upstream functions of window.cpp, which the fork makes non-static. */

@@ -16,7 +16,7 @@
  *   for a moment acts on the press as without the mobile interface, so what follows a
  *   press still works: drag a wagon in a depot or an order to move it, drag a slider.
  *   Scrollbars, edit boxes, the resize box and the small map act on the press at once.
- * - A window let go far enough past the left or right edge of the screen closes. It is
+ * - A window let go with the finger at the left or right edge of the screen closes. It is
  *   drawn darker while it would.
  *
  * Inspired by pelya's Android port of OpenTTD, which does the same without title bars.
@@ -41,8 +41,8 @@
 static constexpr int DRAG_THRESHOLD = 8;
 /** How long the finger must stay still for a press to act at once, as without the mobile interface. */
 static constexpr std::chrono::milliseconds HOLD_DURATION{400};
-/** How far past the edge of the screen, before interface scaling, a window must be let go to close; less for a window narrower than twice this. */
-static constexpr int CLOSE_DISTANCE = 60;
+/** How close to the left or right edge of the screen, before interface scaling, the finger must let go of a window to close it. */
+static constexpr int CLOSE_EDGE = 24;
 
 /**
  * Whether a window has a widget of a type.
@@ -250,17 +250,15 @@ EventState MobileHandlePendingClick()
 }
 
 /**
- * Whether a window let go at this place closes, being far enough past the left or right edge of the screen.
- * @param left Left edge of the window.
- * @param width Width of the window.
+ * Whether a finger letting go of a window here closes it, being at the left or right edge of the screen.
+ * @param x Horizontal position of the finger.
  * @param screen_width Width of the screen.
- * @param max_needed How far past the edge is always enough; a narrow window needs only half its width.
- * @return Whether it closes.
+ * @param edge How close to the edge the finger must be.
+ * @return Whether the window closes.
  */
-bool MobileHiddenWidthCloses(int left, int width, int screen_width, int max_needed)
+bool MobileFingerAtSide(int x, int screen_width, int edge)
 {
-	int hidden = std::max(-left, left + width - screen_width);
-	return hidden > 0 && hidden >= std::min(width / 2, max_needed);
+	return x < edge || x >= screen_width - edge;
 }
 
 /**
@@ -276,7 +274,7 @@ int MobileFingerScrollPosition(int start_position, int finger_moved, int row_hei
 }
 
 /**
- * Whether a window, being let go, closes because it is dragged off the side of the screen.
+ * Whether a window, being let go, closes because the finger drags it to the side of the screen.
  * Sticky windows and windows without a close button stay.
  * @param w The window.
  * @return Whether to close it.
@@ -284,11 +282,11 @@ int MobileFingerScrollPosition(int start_position, int finger_moved, int row_hei
 bool MobileWindowDraggedOffSide(const Window *w)
 {
 	if (!_settings_client.gui.mobile_ui || w->flags.Test(WindowFlag::Sticky) || !HasWidgetOfType(w, WWT_CLOSEBOX)) return false;
-	return MobileHiddenWidthCloses(w->left, w->width, _screen.width, ScaleGUITrad(CLOSE_DISTANCE));
+	return MobileFingerAtSide(_cursor.pos.x, _screen.width, ScaleGUITrad(CLOSE_EDGE));
 }
 
 /**
- * Draw a window darker while it is dragged far enough off the side to close when let go.
+ * Draw a window darker while it is dragged to the side, where it closes when let go.
  * @param w The window, just painted.
  */
 void MobileDrawCloseHint(const Window *w)
