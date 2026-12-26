@@ -19,6 +19,12 @@
  * - A window let go with the finger at the left or right edge of the screen closes. It is
  *   drawn darker while it would.
  *
+ * On the map, when one finger drags it (the Android app's scroll mode), a press is also held
+ * back. Without a build tool, lifting the finger acts as the press would (select a vehicle,
+ * station or town) and moving it drags the map, wherever it started. With a build tool, lifting
+ * the finger places one piece and moving it draws from where it landed, as a mouse drag does;
+ * two fingers drag the map instead (see mobile_touch.cpp).
+ *
  * Inspired by pelya's Android port of OpenTTD, which does the same without title bars.
  */
 
@@ -27,6 +33,8 @@
 #include "../window_gui.h"
 #include "../gfx_func.h"
 #include "../settings_type.h"
+#include "../tilehighlight_func.h"
+#include "../viewport_func.h"
 #include "../window_func.h"
 #include "../zoom_func.h"
 #include "../widgets/smallmap_widget.h"
@@ -170,10 +178,97 @@ bool MobileDeferWindowClick(Window *w, int x, int y, int click_count)
 	return true;
 }
 
-/** Forget the press held back, e.g. when a second finger turns it into a pinch. */
+/** A left press on a map view, held back until the finger lifts or moves. */
+struct PendingMapPress {
+	WindowClass cls; ///< Class of the window with the map view.
+	WindowNumber number; ///< Number of the window with the map view.
+	Point pos; ///< Screen position of the press.
+};
+
+static std::optional<PendingMapPress> _pending_map_press; ///< The map press held back, if any.
+
+/**
+ * A left press on a map view. In the mobile interface, when one finger drags the map, hold it
+ * back until the finger lifts or moves.
+ * @param w The window with the map view.
+ * @param x Horizontal position of the press on the screen.
+ * @param y Vertical position of the press on the screen.
+ * @return Whether the press is held back; otherwise the caller handles it now.
+ */
+bool MobileDeferViewportClick(const Window *w, int x, int y)
+{
+	if (!_settings_client.gui.mobile_ui || _settings_client.gui.scroll_mode != ViewportScrollMode::MapLMB || w->flags.Test(WindowFlag::DisableVpScroll)) return false;
+	_pending_map_press = PendingMapPress{w->window_class, w->window_number, {x, y}};
+	return true;
+}
+
+/** Forget the presses held back, e.g. when a second finger turns them into a pinch. */
 void MobileCancelPendingClick()
 {
 	_pending_click.reset();
+	_pending_map_press.reset();
+}
+
+/** @return Whether a build tool, or a tool that picks a vehicle, waits for a click on the map. */
+static bool IsPlacingObject()
+{
+	return (_thd.place_mode & HT_DRAG_MASK) != HT_NONE || (_thd.place_mode & HT_VEHICLE);
+}
+
+/**
+ * Act on a map press where the finger landed, as the original does at once.
+ * @param vp The map view.
+ * @param pos Screen position of the press.
+ */
+static void ActOnMapPress(const Viewport &vp, Point pos)
+{
+	/* Build tools place at the tile under the cursor; point it where the finger landed. */
+	Point cursor = _cursor.pos;
+	_cursor.pos = pos;
+	HandleViewportClicked(vp, pos.x, pos.y);
+	_cursor.pos = cursor;
+}
+
+/**
+ * Follow the map press held back: act when the finger lifts; when it moves, drag the map, or
+ * with a build tool draw from where it landed.
+ * @return Whether the mouse event was used.
+ */
+static EventState HandlePendingMapPress()
+{
+	if (!_pending_map_press.has_value()) return EventState::NotHandled;
+	PendingMapPress press = *_pending_map_press;
+	Window *w = FindWindowById(press.cls, press.number);
+	const Viewport *vp = w == nullptr ? nullptr : IsPtInWindowViewport(w, press.pos.x, press.pos.y);
+	if (!_settings_client.gui.mobile_ui || vp == nullptr) {
+		_pending_map_press.reset();
+		return EventState::NotHandled;
+	}
+
+	if (!_left_button_down) {
+		/* The finger lifted: a tap. */
+		_pending_map_press.reset();
+		ActOnMapPress(*vp, press.pos);
+		return EventState::Handled;
+	}
+
+	int dx = _cursor.pos.x - press.pos.x;
+	int dy = _cursor.pos.y - press.pos.y;
+	int threshold = ScaleGUITrad(DRAG_THRESHOLD);
+	if (std::abs(dx) < threshold && std::abs(dy) < threshold) return EventState::Handled;
+
+	_pending_map_press.reset();
+	if (IsPlacingObject()) {
+		/* Start the tool's drag where the finger landed; it follows the finger from now on. */
+		ActOnMapPress(*vp, press.pos);
+		return EventState::Handled;
+	}
+
+	/* Drag the map, by the whole distance the finger moved so the map stays under it. */
+	_scrolling_viewport = true;
+	_cursor.fix_at = false;
+	_cursor.delta = {dx, dy};
+	return EventState::NotHandled;
 }
 
 /**
@@ -197,11 +292,13 @@ static bool StartFingerScroll(PendingClick &click)
 
 /**
  * Follow the press held back: tap when the finger lifts, drag the window or scroll a list when it moves.
+ * Also follows a map press held back.
  * Called from the mouse loop, before the window under the cursor gets a click.
  * @return Whether the mouse event was used.
  */
 EventState MobileHandlePendingClick()
 {
+	if (HandlePendingMapPress() == EventState::Handled) return EventState::Handled;
 	if (!_pending_click.has_value()) return EventState::NotHandled;
 	PendingClick &click = *_pending_click;
 	if (!_settings_client.gui.mobile_ui || FindWindowById(click.cls, click.number) != click.w) {

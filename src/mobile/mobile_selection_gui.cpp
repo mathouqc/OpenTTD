@@ -301,6 +301,11 @@ struct MobileSelectionWindow : Window {
 	/** The empty map was pressed: close the bar when the press ends, unless it became a drag. */
 	void OnEmptyMapPressed()
 	{
+		/* A press the mobile interface held back until the finger lifted is a tap already. */
+		if (!_left_button_down) {
+			this->Close();
+			return;
+		}
 		const ViewportData &vp = *GetMainWindow()->viewport;
 		this->pending_tap = PendingTap{_cursor.pos, vp.scrollpos_x, vp.scrollpos_y, vp.zoom};
 	}

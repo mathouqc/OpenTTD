@@ -6,16 +6,17 @@
  */
 
 /**
- * @file mobile_touch.cpp Touch gestures of the mobile-ui fork: pinch to zoom.
+ * @file mobile_touch.cpp Touch gestures of the mobile-ui fork: pinch to zoom, two fingers to drag the map.
  *
  * The video driver turns the first finger into mouse events, so one finger already taps and drags
  * the map. This file follows the first two fingers: when a second one lands, the first finger's
- * mouse press is released (so the map stops following it) and the change in distance between the
- * two fingers zooms the main view around their midpoint.
+ * mouse press is released (so the map stops following it), the change in distance between the
+ * two fingers zooms the main view around their midpoint, and moving their midpoint drags the map.
+ * Two fingers are how to drag the map while a build tool is open, since one finger draws then.
  *
- * Known limits: the first finger's press is handled before the second finger lands, so a pinch that
- * starts on a vehicle or button also taps it; and the finger left on the screen after a pinch does
- * not drag the map until it is lifted.
+ * Known limits: a build or demolish drag that one finger already started is cancelled with its tool
+ * when a second finger lands; and the finger left on the screen after a pinch does not drag the map
+ * until it is lifted.
  */
 
 #include "../stdafx.h"
@@ -26,6 +27,7 @@
 #include "../openttd.h"
 #include "../settings_type.h"
 #include "../tilehighlight_func.h"
+#include "../vehicle_base.h"
 #include "../viewport_func.h"
 #include "../window_func.h"
 #include "../window_gui.h"
@@ -137,8 +139,26 @@ static void ZoomMainViewAt(bool in, Point pt)
 	if (w->viewport->zoom == before) DoZoomInOutWindow(in ? ZOOM_IN : ZOOM_OUT, w);
 }
 
+/**
+ * Drag the main view by how far the fingers' midpoint moved.
+ * @param dx Horizontal movement of the midpoint in pixels.
+ * @param dy Vertical movement of the midpoint in pixels.
+ */
+static void DragMainView(int dx, int dy)
+{
+	if (dx == 0 && dy == 0) return;
+	Window *w = GetMainWindow();
+	if (w->viewport->follow_vehicle != VehicleID::Invalid()) {
+		/* Stop following the vehicle where it is, as a one finger drag does. */
+		const Vehicle *v = Vehicle::Get(w->viewport->follow_vehicle)->GetMovingFront();
+		ScrollMainWindowTo(v->x_pos, v->y_pos, v->z_pos, true);
+	}
+	w->OnScroll({-dx, -dy});
+}
+
 static MobilePinchTracker _pinch; ///< Fingers on the screen.
 static bool _pinch_zooms_map = false; ///< Whether the fingers' midpoint was over the map, rather than over a window, when the pinch started.
+static Point _pinch_midpoint; ///< Midpoint of the fingers, in whole pixels, when the map was last dragged by them.
 
 /**
  * Handle a touch screen event from the video driver.
@@ -170,15 +190,18 @@ void MobileHandleTouch(MobileTouchEvent event, int64_t finger, float x, float y,
 			MobileCancelPendingClick();
 			{
 				auto [mx, my] = _pinch.Midpoint();
-				_pinch_zooms_map = FindWindowFromPt(static_cast<int>(mx), static_cast<int>(my)) == GetMainWindow();
+				_pinch_midpoint = {static_cast<int>(mx), static_cast<int>(my)};
+				_pinch_zooms_map = FindWindowFromPt(_pinch_midpoint.x, _pinch_midpoint.y) == GetMainWindow();
 			}
 			break;
 
 		case MobileTouchEvent::Motion: {
 			int steps = _pinch.FingerMotion(finger, x, y);
-			if (steps == 0 || !_pinch_zooms_map) break;
+			if (!_pinch.IsPinching() || !_pinch_zooms_map) break;
 			auto [mx, my] = _pinch.Midpoint();
 			Point pt = {static_cast<int>(mx), static_cast<int>(my)};
+			DragMainView(pt.x - _pinch_midpoint.x, pt.y - _pinch_midpoint.y);
+			_pinch_midpoint = pt;
 			for (; steps > 0; steps--) ZoomMainViewAt(true, pt);
 			for (; steps < 0; steps++) ZoomMainViewAt(false, pt);
 			break;

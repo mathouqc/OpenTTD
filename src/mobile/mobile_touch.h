@@ -5,7 +5,7 @@
  * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
  */
 
-/** @file mobile_touch.h Touch gestures of the mobile-ui fork: pinch to zoom. */
+/** @file mobile_touch.h Touch gestures of the mobile-ui fork: pinch to zoom, two fingers to drag the map. */
 
 #ifndef MOBILE_TOUCH_H
 #define MOBILE_TOUCH_H

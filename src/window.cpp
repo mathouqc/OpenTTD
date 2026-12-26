@@ -2944,6 +2944,7 @@ static void MouseLoop(MouseClick click, int mousewheel)
 		switch (click) {
 			case MouseClick::DoubleLeft:
 			case MouseClick::Left:
+				if (MobileDeferViewportClick(w, x, y)) return; // mobile-ui fork
 				if (HandleViewportClicked(*vp, x, y)) return;
 				if (!w->flags.Test(WindowFlag::DisableVpScroll) &&
 						_settings_client.gui.scroll_mode == ViewportScrollMode::MapLMB) {
