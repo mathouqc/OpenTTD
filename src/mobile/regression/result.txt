@@ -160,6 +160,35 @@ Action 'town.bribe' is not available for this target.
 -- Errors: unknown station, town without an ID
 '9999' is not a station ID.
 Give one town ID.
+-- Touch (mobile_touch plays fake fingers): mobile interface, one finger drags the map as in the app
+-- A tap on a station selects it; a tap on empty land closes the bar
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=station 0 tool=off
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=off
+-- A drag that starts on a station moves the map and selects nothing
+view: x=-3984 y=3520 zoom=2 centre_tile=45,24 selection=none tool=off
+-- Depot tool (road toolbar widget 5): a tap builds a depot
+tile 47,19: road depot owner=0
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=on
+-- Depot tool: two fingers move the map as one finger did, and build nothing
+tile 48,19: clear owner=16
+view: x=-3984 y=3520 zoom=2 centre_tile=45,24 selection=none tool=on
+-- Depot tool: one finger draws, so a drag builds where it landed and leaves the map
+tile 48,19: road depot owner=0
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=on
+-- Autoroad tool (widget 3): a drag builds road
+tile 47,18: road owner=0
+tile 48,18: road owner=0
+tile 49,18: road owner=0
+-- Windows: a drag from the demolish button moves the toolbar without picking the tool
+build_toolbar: left=331 top=22 width=309 height=42
+build_toolbar: left=231 top=122 width=309 height=42
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=off
+-- Windows: letting go with the finger at the side of the screen closes the window
+build_toolbar: closed
+-- Touch errors: finger not down, tile outside the map, unknown window
+Finger 3 is not down.
+Give a tile as 'tile <x> <y>' inside the map.
+Unknown window 'nothing'.
 -- Not available: another company's vehicle
 Action 'vehicle.start_stop' is not available for this target.
 Console log file closed.

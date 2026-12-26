@@ -25,6 +25,7 @@ void MobileSelectTown(TownID town);
 void MobileClearSelection();
 void MobileEmptyMapPressed();
 void MobileCancelEmptyMapTap();
+const MobileActionTarget *GetMobileSelection();
 VehicleID GetMobileSelectedVehicle();
 void MobileDrawSelectionHighlight(const Viewport &vp, DrawPixelInfo dp, int x, int y);
 

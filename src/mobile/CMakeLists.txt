@@ -12,6 +12,8 @@ add_files(
     mobile_text_scale.h
     mobile_touch.cpp
     mobile_touch.h
+    mobile_touch_console.cpp
+    mobile_touch_console.h
     mobile_window.cpp
     mobile_window.h
 )

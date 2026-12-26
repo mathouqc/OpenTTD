@@ -13,6 +13,7 @@
 #include "../stdafx.h"
 #include "mobile_action.h"
 #include "mobile_action_console.h"
+#include "mobile_touch_console.h"
 #include "mobile_selection_gui.h"
 #include "../company_base.h"
 #include "../company_func.h"
@@ -246,4 +247,5 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 void RegisterMobileActionConsoleCommands()
 {
 	IConsole::CmdRegister("mobile_action", ConMobileAction);
+	RegisterMobileTouchConsoleCommands();
 }

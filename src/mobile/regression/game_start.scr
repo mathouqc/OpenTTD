@@ -92,6 +92,63 @@ mobile_action run town.bribe town 0
 echo "-- Errors: unknown station, town without an ID"
 mobile_action state station 9999
 mobile_action state town
+echo "-- Touch (mobile_touch plays fake fingers): mobile interface, one finger drags the map as in the app"
+setting gui.mobile_ui 1
+setting gui.scroll_mode 3
+mobile_touch reset
+mobile_action select station 0
+mobile_action select
+echo "-- A tap on a station selects it; a tap on empty land closes the bar"
+mobile_touch tap tile 45 22
+mobile_touch state
+mobile_touch tap tile 47 19
+mobile_touch state
+echo "-- A drag that starts on a station moves the map and selects nothing"
+mobile_touch drag tile 45 22 by -60 -40
+mobile_touch state
+mobile_action select station 0
+mobile_action select
+echo "-- Depot tool (road toolbar widget 5): a tap builds a depot"
+mobile_touch toolbar road
+mobile_touch tap widget build_toolbar 5
+mobile_touch tap tile 47 19
+mobile_touch tile 47 19
+mobile_touch state
+echo "-- Depot tool: two fingers move the map as one finger did, and build nothing"
+mobile_touch down 0 tile 48 19
+mobile_touch down 1 tile 41 24
+mobile_touch move 0 by -60 -40
+mobile_touch move 1 by -60 -40
+mobile_touch up 0
+mobile_touch up 1
+mobile_touch tile 48 19
+mobile_touch state
+mobile_action select station 0
+mobile_action select
+echo "-- Depot tool: one finger draws, so a drag builds where it landed and leaves the map"
+mobile_touch drag tile 48 19 by 0 60
+mobile_touch tile 48 19
+mobile_touch state
+echo "-- Autoroad tool (widget 3): a drag builds road"
+mobile_touch tap widget build_toolbar 3
+mobile_touch drag tile 47 18 tile 49 18
+mobile_touch tile 47 18
+mobile_touch tile 48 18
+mobile_touch tile 49 18
+echo "-- Windows: a drag from the demolish button moves the toolbar without picking the tool"
+mobile_touch tap widget build_toolbar 3
+mobile_touch window build_toolbar
+mobile_touch drag widget build_toolbar 4 by -100 100
+mobile_touch window build_toolbar
+mobile_touch state
+echo "-- Windows: letting go with the finger at the side of the screen closes the window"
+mobile_touch drag widget build_toolbar 4 2 300
+mobile_touch window build_toolbar
+echo "-- Touch errors: finger not down, tile outside the map, unknown window"
+mobile_touch up 3
+mobile_touch tap tile 9999 0
+mobile_touch window nothing
+setting gui.mobile_ui 0
 echo "-- Not available: another company's vehicle"
 mobile_action company 1
 mobile_action run vehicle.start_stop 1

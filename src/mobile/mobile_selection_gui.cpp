@@ -701,6 +701,13 @@ void MobileDrawSelectionHighlight(const Viewport &vp, DrawPixelInfo dp, int x, i
 	});
 }
 
+/** @return What is selected, or nullptr when the selection bar is closed. */
+const MobileActionTarget *GetMobileSelection()
+{
+	const MobileSelectionWindow *w = dynamic_cast<const MobileSelectionWindow *>(FindWindowById(WindowClass::MobileSelection, 0));
+	return w != nullptr ? &w->target : nullptr;
+}
+
 /** @return The selected vehicle, or VehicleID::Invalid() if none is. */
 VehicleID GetMobileSelectedVehicle()
 {
