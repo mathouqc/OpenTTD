@@ -21,6 +21,7 @@
 #include "../stdafx.h"
 #include "mobile_touch.h"
 #include "mobile_selection_gui.h"
+#include "mobile_window.h"
 #include "../gfx_func.h"
 #include "../openttd.h"
 #include "../settings_type.h"
@@ -166,6 +167,7 @@ void MobileHandleTouch(MobileTouchEvent event, int64_t finger, float x, float y,
 			_left_button_down = false;
 			_left_button_clicked = false;
 			MobileCancelEmptyMapTap();
+			MobileCancelPendingClick();
 			{
 				auto [mx, my] = _pinch.Midpoint();
 				_pinch_zooms_map = FindWindowFromPt(static_cast<int>(mx), static_cast<int>(my)) == GetMainWindow();

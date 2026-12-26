@@ -5,13 +5,14 @@
  * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
  */
 
-/** @file mobile_window.h Windows made for fingers in the mobile-ui fork: bigger buttons. */
+/** @file mobile_window.h Windows made for fingers in the mobile-ui fork: bigger buttons, drag from anywhere. */
 
 #ifndef MOBILE_WINDOW_H
 #define MOBILE_WINDOW_H
 
 #include "../core/geometry_type.hpp"
 enum WidgetType : uint8_t;
+#include "../window_type.h"
 
 struct Window;
 
@@ -19,5 +20,16 @@ struct Window;
 static constexpr int MOBILE_MIN_BUTTON_SIZE = 20;
 
 void MobileEnlargeButton(const Window *w, WidgetType type, Dimension &size);
+
+bool MobileDeferWindowClick(Window *w, int x, int y, int click_count);
+EventState MobileHandlePendingClick();
+void MobileCancelPendingClick();
+
+/* Pure logic, unit tested. */
+int MobileFingerScrollPosition(int start_position, int finger_moved, int row_height);
+
+/* Upstream functions of window.cpp, which the fork makes non-static. */
+void DispatchLeftClickEvent(Window *w, int x, int y, int click_count);
+void StartWindowDrag(Window *w);
 
 #endif /* MOBILE_WINDOW_H */

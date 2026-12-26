@@ -42,6 +42,7 @@
 #include "timer/timer_window.h"
 
 #include "widgets/osk_widget.h"
+#include "mobile/mobile_window.h" // mobile-ui fork
 
 #include "table/strings.h"
 
@@ -612,7 +613,7 @@ void Window::HandleButtonClick(WidgetID widget)
 	SndClickBeep();
 }
 
-static void StartWindowDrag(Window *w);
+void StartWindowDrag(Window *w); // mobile-ui fork: not static, a finger drags a window from anywhere
 static void StartWindowSizing(Window *w, bool to_left);
 
 /**
@@ -622,7 +623,7 @@ static void StartWindowSizing(Window *w, bool to_left);
  * @param y Y coordinate of the click
  * @param click_count Number of fast consecutive clicks at same position
  */
-static void DispatchLeftClickEvent(Window *w, int x, int y, int click_count)
+void DispatchLeftClickEvent(Window *w, int x, int y, int click_count) // mobile-ui fork: not static, a tap acts when the finger lifts
 {
 	NWidgetCore *nw = w->nested_root->GetWidgetFromPos(x, y);
 	WidgetType widget_type = (nw != nullptr) ? nw->type : WWT_EMPTY;
@@ -2340,7 +2341,7 @@ static EventState HandleWindowDragging()
  * Start window dragging
  * @param w Window to start dragging
  */
-static void StartWindowDrag(Window *w)
+void StartWindowDrag(Window *w) // mobile-ui fork: not static
 {
 	w->flags.Set(WindowFlag::Dragging);
 	w->flags.Reset(WindowFlag::Centred);
@@ -2900,6 +2901,7 @@ static void MouseLoop(MouseClick click, int mousewheel)
 	if (HandleMouseDragDrop()      == EventState::Handled) return;
 	if (HandleWindowDragging()     == EventState::Handled) return;
 	if (HandleActiveWidget()       == EventState::Handled) return;
+	if (MobileHandlePendingClick() == EventState::Handled) return; // mobile-ui fork: a tap acts when the finger lifts
 	if (HandleViewportScroll()     == EventState::Handled) return;
 
 	HandleMouseOver();
@@ -2968,6 +2970,7 @@ static void MouseLoop(MouseClick click, int mousewheel)
 	switch (click) {
 		case MouseClick::Left:
 		case MouseClick::DoubleLeft:
+			if (MobileDeferWindowClick(w, x - w->left, y - w->top, click == MouseClick::DoubleLeft ? 2 : 1)) return; // mobile-ui fork
 			DispatchLeftClickEvent(w, x - w->left, y - w->top, click == MouseClick::DoubleLeft ? 2 : 1);
 			return;
 
