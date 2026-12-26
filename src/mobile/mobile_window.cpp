@@ -340,9 +340,14 @@ EventState MobileHandlePendingClick()
 	if (std::abs(dy) > std::abs(dx) && StartFingerScroll(click)) return EventState::Handled;
 
 	/* Drag the window, as from its title bar. That focuses the window, which closes an open dropdown. */
+	Point start = click.start;
 	_pending_click.reset();
 	if (!w->window_desc.flags.Test(WindowDefaultFlag::NoFocus)) SetFocusedWindow(w);
+	/* Start from where the finger landed, so the window moves the whole way the finger did. */
+	Point cursor = _cursor.pos;
+	_cursor.pos = start;
 	StartWindowDrag(w);
+	_cursor.pos = cursor;
 	return EventState::Handled;
 }
 
