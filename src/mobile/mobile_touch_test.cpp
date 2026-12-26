@@ -30,11 +30,11 @@ TEST_CASE("MobilePinchTracker - spreading zooms in, pinching zooms out")
 	CHECK(pinch.FingerDown(2, 200, 100)); // 100 px apart
 	CHECK(pinch.IsPinching());
 
-	CHECK(pinch.FingerMotion(2, 240, 100) == 0); // 140 px: below one step
-	CHECK(pinch.FingerMotion(2, 250, 100) == 1); // 150 px: one step in
-	CHECK(pinch.FingerMotion(2, 260, 100) == 0); // no repeat for the same step
-	CHECK(pinch.FingerMotion(2, 210, 100) == 0); // 110 px: still above 150 / 1.5 = 100
-	CHECK(pinch.FingerMotion(2, 200, 100) == -1); // back to 100 px: one step out
+	CHECK(pinch.FingerMotion(2, 215, 100) == 0); // 115 px: below one step
+	CHECK(pinch.FingerMotion(2, 225, 100) == 1); // 125 px >= 100 * 1.1875 = 118.75: one step in
+	CHECK(pinch.FingerMotion(2, 235, 100) == 0); // 135 px: below 118.75 * 1.1875 = 141.02, no repeat for the same step
+	CHECK(pinch.FingerMotion(2, 205, 100) == 0); // 105 px: still above 118.75 / 1.1875 = 100
+	CHECK(pinch.FingerMotion(2, 195, 100) == -1); // 95 px: one step out
 }
 
 TEST_CASE("MobilePinchTracker - a large spread gives several steps at once")
@@ -42,7 +42,7 @@ TEST_CASE("MobilePinchTracker - a large spread gives several steps at once")
 	MobilePinchTracker pinch;
 	pinch.FingerDown(1, 0, 0);
 	pinch.FingerDown(2, 100, 0);
-	CHECK(pinch.FingerMotion(2, 230, 0) == 2); // 230 px >= 100 * 1.5 * 1.5 = 225
+	CHECK(pinch.FingerMotion(2, 150, 0) == 2); // 150 px >= 100 * 1.1875 * 1.1875 = 141.02
 }
 
 TEST_CASE("MobilePinchTracker - midpoint, lifting a finger, and a third finger")
@@ -61,7 +61,7 @@ TEST_CASE("MobilePinchTracker - midpoint, lifting a finger, and a third finger")
 
 	/* A new second finger starts a new pinch from the current distance. */
 	CHECK(pinch.FingerDown(4, 1000, 900)); // 100 px from finger 1
-	CHECK(pinch.FingerMotion(4, 1050, 900) == 1); // 150 px
+	CHECK(pinch.FingerMotion(4, 1020, 900) == 1); // 120 px
 
 	pinch.Reset();
 	CHECK_FALSE(pinch.IsPinching());
@@ -73,7 +73,7 @@ TEST_CASE("MobilePinchTracker - fingers landing on the same spot")
 	pinch.FingerDown(1, 100, 100);
 	CHECK(pinch.FingerDown(2, 100, 100)); // 0 px apart
 	CHECK(pinch.FingerMotion(2, 110, 100) == 0); // first separation sets the base: 10 px
-	CHECK(pinch.FingerMotion(2, 115, 100) == 1); // 15 px: one step in
+	CHECK(pinch.FingerMotion(2, 112, 100) == 1); // 12 px: one step in
 }
 
 TEST_CASE("MobilePinchTracker - lifting the first finger keeps the second")
@@ -88,5 +88,5 @@ TEST_CASE("MobilePinchTracker - lifting the first finger keeps the second")
 	/* The second finger pairs with a new one. */
 	CHECK(pinch.FingerDown(3, 200, 0)); // 100 px from finger 2
 	CHECK(pinch.Midpoint() == std::pair<float, float>(250, 0));
-	CHECK(pinch.FingerMotion(3, 150, 0) == 1); // 150 px
+	CHECK(pinch.FingerMotion(3, 180, 0) == 1); // 120 px
 }

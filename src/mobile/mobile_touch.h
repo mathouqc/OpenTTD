@@ -28,8 +28,8 @@ enum class MobileTouchEvent : uint8_t {
  */
 class MobilePinchTracker {
 public:
-	/** How much the distance between the fingers must grow (or shrink by its inverse) for one zoom level. */
-	static constexpr float ZOOM_STEP_RATIO = 1.5f;
+	/** How much the distance between the fingers must grow (or shrink by its inverse) for one zoom level: 19/16, exact in a float. */
+	static constexpr float ZOOM_STEP_RATIO = 1.1875f;
 
 	bool FingerDown(int64_t id, float x, float y);
 	int FingerMotion(int64_t id, float x, float y);
