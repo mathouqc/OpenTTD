@@ -612,9 +612,6 @@ SettingsContainer &GetSettingsTree()
 		{
 			SettingsPage *general = interface->Add(new SettingsPage(STR_CONFIG_SETTING_INTERFACE_GENERAL));
 			{
-				general->Add(new SettingEntry("gui.mobile_ui"));
-				general->Add(new SettingEntry("gui.text_scale")); // mobile-ui fork
-				general->Add(new SettingEntry("gui.min_button_size")); // mobile-ui fork
 				general->Add(new SettingEntry("gui.osk_activation"));
 				general->Add(new SettingEntry("gui.hover_delay_ms"));
 				general->Add(new SettingEntry("gui.errmsg_duration"));
@@ -656,6 +653,14 @@ SettingsContainer &GetSettingsTree()
 				construction->Add(new SettingEntry("gui.cycle_signal_types"));
 				construction->Add(new SettingEntry("gui.drag_signals_fixed_distance"));
 				construction->Add(new SettingEntry("gui.auto_remove_signals"));
+			}
+
+			/* mobile-ui fork */
+			SettingsPage *mobile = interface->Add(new SettingsPage(STR_CONFIG_SETTING_INTERFACE_MOBILE));
+			{
+				mobile->Add(new SettingEntry("gui.mobile_ui"));
+				mobile->Add(new SettingEntry("gui.text_scale"));
+				mobile->Add(new SettingEntry("gui.min_button_size"));
 			}
 
 			interface->Add(new SettingEntry("gui.toolbar_pos"));
