@@ -15,6 +15,28 @@
 
 #include "../safeguards.h"
 
+TEST_CASE("MobileHiddenWidthCloses - a window on the screen stays")
+{
+	CHECK_FALSE(MobileHiddenWidthCloses(0, 300, 1000, 60));
+	CHECK_FALSE(MobileHiddenWidthCloses(700, 300, 1000, 60));
+	CHECK_FALSE(MobileHiddenWidthCloses(-59, 300, 1000, 60));
+	CHECK_FALSE(MobileHiddenWidthCloses(759, 300, 1000, 60));
+}
+
+TEST_CASE("MobileHiddenWidthCloses - far enough past the left or right edge closes")
+{
+	CHECK(MobileHiddenWidthCloses(-60, 300, 1000, 60));
+	CHECK(MobileHiddenWidthCloses(760, 300, 1000, 60));
+	CHECK(MobileHiddenWidthCloses(-250, 300, 1000, 60));
+}
+
+TEST_CASE("MobileHiddenWidthCloses - a narrow window needs half its width past the edge")
+{
+	CHECK_FALSE(MobileHiddenWidthCloses(-39, 80, 1000, 60));
+	CHECK(MobileHiddenWidthCloses(-40, 80, 1000, 60));
+	CHECK(MobileHiddenWidthCloses(960, 80, 1000, 60));
+}
+
 TEST_CASE("MobileFingerScrollPosition - the list follows the finger by whole rows")
 {
 	CHECK(MobileFingerScrollPosition(10, 0, 20) == 10);

@@ -942,6 +942,7 @@ static void DrawOverlappedWindow(Window *w, int left, int top, int right, int bo
 	dp->dst_ptr = BlitterFactory::GetCurrentBlitter()->MoveTo(_screen.dst_ptr, left, top);
 	dp->zoom = ZoomLevel::Min;
 	w->OnPaint();
+	MobileDrawCloseHint(w); // mobile-ui fork: darker while dragged off the side to close
 }
 
 /**
@@ -2183,6 +2184,7 @@ static EventState HandleWindowDragging()
 			/* Stop the dragging if the left mouse button was released */
 			if (!_left_button_down) {
 				w->flags.Reset(WindowFlag::Dragging);
+				if (MobileWindowDraggedOffSide(w)) w->Close(); // mobile-ui fork: let go off the side of the screen to close
 				break;
 			}
 

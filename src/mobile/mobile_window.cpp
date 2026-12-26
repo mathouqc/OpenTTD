@@ -16,6 +16,8 @@
  *   for a moment acts on the press as without the mobile interface, so what follows a
  *   press still works: drag a wagon in a depot or an order to move it, drag a slider.
  *   Scrollbars, edit boxes, the resize box and the small map act on the press at once.
+ * - A window let go far enough past the left or right edge of the screen closes. It is
+ *   drawn darker while it would.
  *
  * Inspired by pelya's Android port of OpenTTD, which does the same without title bars.
  */
@@ -28,6 +30,7 @@
 #include "../window_func.h"
 #include "../zoom_func.h"
 #include "../widgets/smallmap_widget.h"
+#include "../table/sprites.h"
 
 #include <chrono>
 #include <optional>
@@ -38,6 +41,8 @@
 static constexpr int DRAG_THRESHOLD = 8;
 /** How long the finger must stay still for a press to act at once, as without the mobile interface. */
 static constexpr std::chrono::milliseconds HOLD_DURATION{400};
+/** How far past the edge of the screen, before interface scaling, a window must be let go to close; less for a window narrower than twice this. */
+static constexpr int CLOSE_DISTANCE = 60;
 
 /**
  * Whether a window has a widget of a type.
@@ -245,6 +250,20 @@ EventState MobileHandlePendingClick()
 }
 
 /**
+ * Whether a window let go at this place closes, being far enough past the left or right edge of the screen.
+ * @param left Left edge of the window.
+ * @param width Width of the window.
+ * @param screen_width Width of the screen.
+ * @param max_needed How far past the edge is always enough; a narrow window needs only half its width.
+ * @return Whether it closes.
+ */
+bool MobileHiddenWidthCloses(int left, int width, int screen_width, int max_needed)
+{
+	int hidden = std::max(-left, left + width - screen_width);
+	return hidden > 0 && hidden >= std::min(width / 2, max_needed);
+}
+
+/**
  * Position of a list scrolled by a finger.
  * @param start_position Position of the list when the finger started scrolling, in rows.
  * @param finger_moved How far the finger moved down since then, in pixels; negative for up.
@@ -254,4 +273,26 @@ EventState MobileHandlePendingClick()
 int MobileFingerScrollPosition(int start_position, int finger_moved, int row_height)
 {
 	return start_position - finger_moved / std::max(1, row_height);
+}
+
+/**
+ * Whether a window, being let go, closes because it is dragged off the side of the screen.
+ * Sticky windows and windows without a close button stay.
+ * @param w The window.
+ * @return Whether to close it.
+ */
+bool MobileWindowDraggedOffSide(const Window *w)
+{
+	if (!_settings_client.gui.mobile_ui || w->flags.Test(WindowFlag::Sticky) || !HasWidgetOfType(w, WWT_CLOSEBOX)) return false;
+	return MobileHiddenWidthCloses(w->left, w->width, _screen.width, ScaleGUITrad(CLOSE_DISTANCE));
+}
+
+/**
+ * Draw a window darker while it is dragged far enough off the side to close when let go.
+ * @param w The window, just painted.
+ */
+void MobileDrawCloseHint(const Window *w)
+{
+	if (!w->flags.Test(WindowFlag::Dragging) || !MobileWindowDraggedOffSide(w)) return;
+	GfxFillRect(0, 0, w->width - 1, w->height - 1, PALETTE_TO_TRANSPARENT, FillRectMode::Recolour);
 }

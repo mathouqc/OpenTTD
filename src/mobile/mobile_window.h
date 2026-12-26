@@ -5,7 +5,7 @@
  * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
  */
 
-/** @file mobile_window.h Windows made for fingers in the mobile-ui fork: bigger buttons, drag from anywhere. */
+/** @file mobile_window.h Windows made for fingers in the mobile-ui fork: bigger buttons, drag from anywhere, drag off the side to close. */
 
 #ifndef MOBILE_WINDOW_H
 #define MOBILE_WINDOW_H
@@ -25,7 +25,11 @@ bool MobileDeferWindowClick(Window *w, int x, int y, int click_count);
 EventState MobileHandlePendingClick();
 void MobileCancelPendingClick();
 
+bool MobileWindowDraggedOffSide(const Window *w);
+void MobileDrawCloseHint(const Window *w);
+
 /* Pure logic, unit tested. */
+bool MobileHiddenWidthCloses(int left, int width, int screen_width, int max_needed);
 int MobileFingerScrollPosition(int start_position, int finger_moved, int row_height);
 
 /* Upstream functions of window.cpp, which the fork makes non-static. */
