@@ -16,9 +16,6 @@ enum WidgetType : uint8_t;
 
 struct Window;
 
-/** Smallest width and height of a button in the mobile interface, before interface scaling. */
-static constexpr int MOBILE_MIN_BUTTON_SIZE = 20;
-
 void MobileEnlargeButton(const Window *w, WidgetType type, Dimension &size);
 
 bool MobileDeferWindowClick(Window *w, int x, int y, int click_count);

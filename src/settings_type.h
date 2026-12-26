@@ -279,6 +279,8 @@ struct GUISettings {
 	bool persistent_buildingtools; ///< keep the building tools active after usage
 	bool mobile_ui; ///< mobile-ui fork: use the simplified touch and controller interface
 	uint16_t text_scale; ///< mobile-ui fork: size of the resizable fonts, in percent of what the interface size gives
+	uint8_t min_button_size; ///< mobile-ui fork: smallest width and height of a button in the mobile interface, before interface scaling; 0 keeps the original sizes
+	static constexpr uint8_t MIN_BUTTON_SIZE_DEFAULT = 20; ///< mobile-ui fork: about as tall as the selection bar's buttons.
 #ifdef __ANDROID__
 	static constexpr bool MOBILE_UI_DEFAULT = true; ///< mobile-ui fork: on by default in the Android app.
 	static constexpr uint16_t TEXT_SCALE_DEFAULT = 125; ///< mobile-ui fork: slightly larger text in the Android app, to read it on a small screen.

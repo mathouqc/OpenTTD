@@ -9,7 +9,7 @@
  * @file mobile_window.cpp Windows made for fingers in the mobile-ui fork.
  *
  * With the mobile interface on, in windows that have a title bar:
- * - Buttons are at least #MOBILE_MIN_BUTTON_SIZE wide and tall, so a finger hits them.
+ * - Buttons are at least as wide and tall as the smallest button size setting, so a finger hits them.
  * - A press on a button acts when the finger lifts, not when it lands. Moving the finger
  *   first drags the window instead, from anywhere on it, as from its title bar. Moving
  *   it up or down over a list that scrolls scrolls the list. Holding the finger still
@@ -76,9 +76,9 @@ static bool IsFingerWindow(const Window *w)
  */
 void MobileEnlargeButton(const Window *w, WidgetType type, Dimension &size)
 {
-	if (size.width == 0 || size.height == 0 || !IsFingerWindow(w)) return;
+	if (size.width == 0 || size.height == 0 || _settings_client.gui.min_button_size == 0 || !IsFingerWindow(w)) return;
 
-	uint min_size = ScaleGUITrad(MOBILE_MIN_BUTTON_SIZE);
+	uint min_size = ScaleGUITrad(_settings_client.gui.min_button_size);
 	switch (type) {
 		case WWT_IMGBTN:
 		case WWT_IMGBTN_2:
