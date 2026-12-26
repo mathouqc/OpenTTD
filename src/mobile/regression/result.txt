@@ -92,6 +92,74 @@ Action 'vehicle.turn_around' is not available for this target.
 Unknown action 'vehicle.no_such_action'. 'mobile_action list' shows them.
 '9999' is not a vehicle ID.
 Too many arguments: give at most one vehicle ID.
+-- Stations: list, coverage on and off, road vehicle list
+0: Hafingford
+1: Hafingford Central
++ station.catchment (Coverage)
+- station.trains (Trains) [hidden]
++ station.road_vehicles (Road vehicles)
+- station.ships (Ships) [hidden]
+- station.aircraft (Aircraft) [hidden]
+- station.close_airport (Close airport) [hidden]
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
+station.catchment: done
+station 0: owner=0 catchment_shown=true airport=false airport_closed=false vehicle_list_windows=0
++ station.catchment (Coverage) [on]
+- station.trains (Trains) [hidden]
++ station.road_vehicles (Road vehicles)
+- station.ships (Ships) [hidden]
+- station.aircraft (Aircraft) [hidden]
+- station.close_airport (Close airport) [hidden]
+station.catchment: done
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
+station.road_vehicles: done
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=1
+-- Not available: lists and airport for facilities the station lacks
+Action 'station.trains' is not available for this target.
+Action 'station.close_airport' is not available for this target.
+-- Towns: only advertising is affordable; after borrowing, a statue, road works and advertising
+0: Hafingford
+1: Tafingbourne Bridge
+2: Suthill
+3: Gedingbury
++ town.advertise_small (Small advertising) cost=5859
+- town.advertise_medium (Medium advertising) cost=11718
+- town.advertise_large (Large advertising) cost=26367
+- town.road_rebuild (Rebuild roads) cost=102539
+- town.build_statue (Build statue) cost=140625
+- town.fund_buildings (Fund buildings) cost=155273
+- town.buy_rights (Exclusive rights) cost=342773
+- town.bribe (Bribe) cost=512695
+town 0: money=9579 rating=482 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+Action 'town.build_statue' is not available for this target.
+company.borrow_max: done
++ town.advertise_small (Small advertising) cost=5859
++ town.advertise_medium (Medium advertising) cost=11718
++ town.advertise_large (Large advertising) cost=26367
++ town.road_rebuild (Rebuild roads) cost=102539
++ town.build_statue (Build statue) cost=140625
++ town.fund_buildings (Fund buildings) cost=155273
+- town.buy_rights (Exclusive rights) cost=342773
+- town.bribe (Bribe) cost=512695
+town.build_statue: done
+town 0: money=138954 rating=482 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+town.road_rebuild: done
+town 0: money=36415 rating=482 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
+town.advertise_small: done
+town 0: money=30556 rating=482 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
+-- Not available: a second statue, and what the money no longer covers
++ town.advertise_small (Small advertising) cost=5859
++ town.advertise_medium (Medium advertising) cost=11718
++ town.advertise_large (Large advertising) cost=26367
+- town.road_rebuild (Rebuild roads) cost=102539
+- town.build_statue (Build statue) cost=140625
+- town.fund_buildings (Fund buildings) cost=155273
+- town.buy_rights (Exclusive rights) cost=342773
+- town.bribe (Bribe) cost=512695
+Action 'town.bribe' is not available for this target.
+-- Errors: unknown station, town without an ID
+'9999' is not a station ID.
+Give one town ID.
 -- Not available: another company's vehicle
 Action 'vehicle.start_stop' is not available for this target.
 Console log file closed.

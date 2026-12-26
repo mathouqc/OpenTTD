@@ -2,7 +2,8 @@
 # action is run as its button would, and the state it changes is printed
 # before and after. The output must match result.txt.
 # Vehicle 1 is a bus running between two stops; vehicle 2 is the same bus
-# stopped in the depot. Company 0 owns both.
+# stopped in the depot. Company 0 owns both, and the two bus stations 0 and 1
+# in town 0.
 script mobile_actions.log
 mobile_action company 0
 mobile_action vehicles
@@ -58,6 +59,39 @@ echo "-- Errors: unknown action, unknown vehicle, too many arguments"
 mobile_action run vehicle.no_such_action 1
 mobile_action run vehicle.start_stop 9999
 mobile_action state 1 2
+echo "-- Stations: list, coverage on and off, road vehicle list"
+mobile_action stations
+mobile_action list station 0
+mobile_action state station 0
+mobile_action run station.catchment station 0
+mobile_action state station 0
+mobile_action list station 0
+mobile_action run station.catchment station 0
+mobile_action state station 0
+mobile_action run station.road_vehicles station 0
+mobile_action state station 0
+echo "-- Not available: lists and airport for facilities the station lacks"
+mobile_action run station.trains station 0
+mobile_action run station.close_airport station 0
+echo "-- Towns: only advertising is affordable; after borrowing, a statue, road works and advertising"
+mobile_action towns
+mobile_action list town 0
+mobile_action state town 0
+mobile_action run town.build_statue town 0
+mobile_action run company.borrow_max
+mobile_action list town 0
+mobile_action run town.build_statue town 0
+mobile_action state town 0
+mobile_action run town.road_rebuild town 0
+mobile_action state town 0
+mobile_action run town.advertise_small town 0
+mobile_action state town 0
+echo "-- Not available: a second statue, and what the money no longer covers"
+mobile_action list town 0
+mobile_action run town.bribe town 0
+echo "-- Errors: unknown station, town without an ID"
+mobile_action state station 9999
+mobile_action state town
 echo "-- Not available: another company's vehicle"
 mobile_action company 1
 mobile_action run vehicle.start_stop 1

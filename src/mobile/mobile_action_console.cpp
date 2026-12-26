@@ -22,22 +22,46 @@
 #include "../core/string_consumer.hpp"
 #include "../network/network.h"
 #include "../order_base.h"
+#include "../station_base.h"
+#include "../town.h"
 #include "../strings_func.h"
 #include "../vehicle_base.h"
 #include "../viewport_func.h"
 #include "../window_func.h"
+#include "../window_gui.h"
 #include "../table/strings.h"
 
 #include "../safeguards.h"
 
 /**
- * Get the target given on the command line.
- * @param argv Arguments after the subcommand: none for the local company, or a vehicle ID.
+ * Parse the target of a subcommand.
+ * @param argv Arguments after the subcommand: nothing for the company, a vehicle ID, or 'station <id>' or 'town <id>'.
  * @return The target, or std::nullopt after printing an error.
  */
 static std::optional<MobileActionTarget> ParseTarget(std::span<std::string_view> argv)
 {
 	if (argv.empty()) return MobileActionTarget::Company();
+
+	if (argv[0] == "station" || argv[0] == "town") {
+		if (argv.size() != 2) {
+			IConsolePrint(CC_ERROR, "Give one {} ID.", argv[0]);
+			return std::nullopt;
+		}
+		auto id = ParseInteger<uint32_t>(argv[1]);
+		if (argv[0] == "station") {
+			if (!id.has_value() || !Station::IsValidID(*id)) {
+				IConsolePrint(CC_ERROR, "'{}' is not a station ID.", argv[1]);
+				return std::nullopt;
+			}
+			return MobileActionTarget::Station(static_cast<StationID>(*id));
+		}
+		if (!id.has_value() || !Town::IsValidID(*id)) {
+			IConsolePrint(CC_ERROR, "'{}' is not a town ID.", argv[1]);
+			return std::nullopt;
+		}
+		return MobileActionTarget::Town(static_cast<TownID>(*id));
+	}
+
 	if (argv.size() > 1) {
 		IConsolePrint(CC_ERROR, "Too many arguments: give at most one vehicle ID.");
 		return std::nullopt;
@@ -51,6 +75,17 @@ static std::optional<MobileActionTarget> ParseTarget(std::span<std::string_view>
 	return MobileActionTarget::Vehicle(static_cast<VehicleID>(*id));
 }
 
+/** @return How many vehicle list windows are open, to see whether a station's vehicle list action opened one. */
+static int CountVehicleListWindows()
+{
+	int count = 0;
+	for (const Window *w : Window::Iterate()) {
+		if (w->window_class == WindowClass::TrainList || w->window_class == WindowClass::RoadVehicleList ||
+				w->window_class == WindowClass::ShipList || w->window_class == WindowClass::AircraftList) count++;
+	}
+	return count;
+}
+
 /** Print the state that actions change, so tests can compare it before and after. */
 static void PrintState(const MobileActionTarget &target)
 {
@@ -61,6 +96,25 @@ static void PrintState(const MobileActionTarget &target)
 			return;
 		}
 		IConsolePrint(CC_DEFAULT, "company {}: loan={} max_loan={}", c->index, c->current_loan, c->GetMaxLoan());
+		return;
+	}
+
+	if (target.type == MobileActionTargetType::Station) {
+		extern const Station *_viewport_highlight_station;
+		const Station *st = Station::Get(target.station);
+		IConsolePrint(CC_DEFAULT, "station {}: owner={} catchment_shown={} airport={} airport_closed={} vehicle_list_windows={}",
+				st->index, st->owner, _viewport_highlight_station == st, st->facilities.Test(StationFacility::Airport),
+				st->facilities.Test(StationFacility::Airport) && st->airport.blocks.Test(AirportBlock::AirportClosed), CountVehicleListWindows());
+		return;
+	}
+
+	if (target.type == MobileActionTargetType::Town) {
+		const Town *t = Town::Get(target.town);
+		const Company *c = Company::GetIfValid(_local_company);
+		bool rated = c != nullptr && t->have_ratings.Test(c->index);
+		IConsolePrint(CC_DEFAULT, "town {}: money={} rating={} statue={} exclusivity={} exclusive_months={} road_rebuild_months={} fund_buildings_months={}",
+				t->index, c == nullptr ? Money(0) : c->money, rated ? t->ratings[c->index] : -1, c != nullptr && t->statues.Test(c->index),
+				t->exclusivity, t->exclusive_counter, t->road_build_months, t->fund_buildings_months);
 		return;
 	}
 
@@ -82,11 +136,12 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 {
 	if (argv.size() < 2) {
 		IConsolePrint(CC_HELP, "List or run mobile-ui actions. Usage:");
-		IConsolePrint(CC_HELP, "  'mobile_action list [<vehicle>]' lists the actions for the company, or a vehicle, and which are available.");
-		IConsolePrint(CC_HELP, "  'mobile_action run <action> [<vehicle>]' runs an action, as its button would.");
-		IConsolePrint(CC_HELP, "  'mobile_action state [<vehicle>]' prints what the actions change: loan, or a vehicle's state.");
-		IConsolePrint(CC_HELP, "  'mobile_action vehicles' lists the IDs of the company's vehicles.");
-		IConsolePrint(CC_HELP, "  'mobile_action select [<vehicle>]' selects a vehicle as a click on the map does and centres the view on it, or clears the selection.");
+		IConsolePrint(CC_HELP, "  A <target> is nothing for the company, a vehicle ID, 'station <id>' or 'town <id>'.");
+		IConsolePrint(CC_HELP, "  'mobile_action list [<target>]' lists the actions for the target, which are shown, and which are available.");
+		IConsolePrint(CC_HELP, "  'mobile_action run <action> [<target>]' runs an action, as its button would.");
+		IConsolePrint(CC_HELP, "  'mobile_action state [<target>]' prints what the actions change: loan, a vehicle's, a station's or a town's state.");
+		IConsolePrint(CC_HELP, "  'mobile_action vehicles', 'stations', 'towns' list the IDs of the company's vehicles, the company's stations, or all towns.");
+		IConsolePrint(CC_HELP, "  'mobile_action select [<target>]' selects the target as a click on the map does and centres the view on it, or clears the selection.");
 		IConsolePrint(CC_HELP, "  'mobile_action company <id>' plays as another company, like the cheat (single player only, for tests).");
 		return true;
 	}
@@ -109,14 +164,22 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 		if (!target.has_value()) return true;
 		if (target->type == MobileActionTargetType::Company) {
 			MobileClearSelection();
-		} else {
-			/* Also centre the view on it, as it was clicked on screen. */
-			const Vehicle *v = Vehicle::Get(target->vehicle);
-			MobileSelectVehicle(v);
-			ScrollMainWindowTo(v->x_pos, v->y_pos, v->z_pos, true);
-			/* Move the view now rather than at the next frame, so a screenshot taken right after shows the vehicle. */
-			UpdateViewportPosition(GetMainWindow(), 0);
+			return true;
 		}
+		/* Also centre the view on it, as it was clicked on screen. */
+		MobileSelect(*target);
+		switch (target->type) {
+			case MobileActionTargetType::Vehicle: {
+				const Vehicle *v = Vehicle::Get(target->vehicle);
+				ScrollMainWindowTo(v->x_pos, v->y_pos, v->z_pos, true);
+				break;
+			}
+			case MobileActionTargetType::Station: ScrollMainWindowToTile(Station::Get(target->station)->xy, true); break;
+			case MobileActionTargetType::Town: ScrollMainWindowToTile(Town::Get(target->town)->xy, true); break;
+			default: break;
+		}
+		/* Move the view now rather than at the next frame, so a screenshot taken right after shows the target. */
+		UpdateViewportPosition(GetMainWindow(), 0);
 		return true;
 	}
 
@@ -125,6 +188,20 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 			if (v->IsPrimaryVehicle() && v->owner == _local_company) {
 				IConsolePrint(CC_DEFAULT, "{}: {}", v->index, GetString(STR_VEHICLE_NAME, v->index));
 			}
+		}
+		return true;
+	}
+
+	if (sub == "stations") {
+		for (const Station *st : Station::Iterate()) {
+			if (st->owner == _local_company) IConsolePrint(CC_DEFAULT, "{}: {}", st->index, GetString(STR_STATION_NAME, st->index));
+		}
+		return true;
+	}
+
+	if (sub == "towns") {
+		for (const Town *t : Town::Iterate()) {
+			IConsolePrint(CC_DEFAULT, "{}: {}", t->index, GetString(STR_TOWN_NAME, t->index));
 		}
 		return true;
 	}
@@ -139,7 +216,9 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 		for (const MobileAction &action : GetMobileActions()) {
 			if (action.target_type != target->type) continue;
 			bool available = action.IsAvailable(*target);
-			IConsolePrint(available ? CC_DEFAULT : CC_INFO, "{} {} ({}){}", available ? '+' : '-', action.name, GetString(action.label), action.IsActive(*target) ? " [on]" : "");
+			IConsolePrint(available ? CC_DEFAULT : CC_INFO, "{} {} ({}){}{}{}", available ? '+' : '-', action.name, GetString(action.label),
+					action.IsActive(*target) ? " [on]" : "", action.IsShown(*target) ? "" : " [hidden]",
+					action.cost != nullptr ? fmt::format(" cost={}", action.cost(*target)) : std::string{});
 		}
 		return true;
 	}

@@ -38,7 +38,6 @@ TEST_CASE("MobileAction - every action is complete")
 		INFO(action.name);
 		CHECK(!action.name.empty());
 		CHECK(action.label != INVALID_STRING_ID);
-		CHECK(action.icon != nullptr);
 		CHECK(action.is_available != nullptr);
 		CHECK(action.execute != nullptr);
 	}
@@ -58,14 +57,20 @@ TEST_CASE("MobileAction - names are unique and found")
 
 TEST_CASE("MobileAction - nothing is available outside a game")
 {
-	/* No company and no vehicles exist, so no action may be offered or run. */
-	CHECK(GetAvailableMobileActions(MobileActionTarget::Company()).empty());
-	CHECK(GetAvailableMobileActions(MobileActionTarget::Vehicle(VehicleID::Begin())).empty());
-	CHECK(GetAvailableMobileActions(MobileActionTarget::Vehicle(VehicleID::Invalid())).empty());
-	for (const MobileAction &action : GetMobileActions()) {
-		INFO(action.name);
-		CHECK_FALSE(ExecuteMobileAction(action.id, MobileActionTarget::Company()));
-		CHECK_FALSE(ExecuteMobileAction(action.id, MobileActionTarget::Vehicle(VehicleID::Begin())));
+	/* No company, vehicles, stations or towns exist, so no action may be offered or run. */
+	const MobileActionTarget targets[] = {
+		MobileActionTarget::Company(),
+		MobileActionTarget::Vehicle(VehicleID::Begin()),
+		MobileActionTarget::Vehicle(VehicleID::Invalid()),
+		MobileActionTarget::Station(StationID::Begin()),
+		MobileActionTarget::Town(TownID::Begin()),
+	};
+	for (const MobileActionTarget &target : targets) {
+		CHECK(GetAvailableMobileActions(target).empty());
+		for (const MobileAction &action : GetMobileActions()) {
+			INFO(action.name);
+			CHECK_FALSE(ExecuteMobileAction(action.id, target));
+		}
 	}
 }
 

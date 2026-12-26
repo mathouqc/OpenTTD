@@ -2356,13 +2356,13 @@ static bool CheckClickOnViewportSign(const Viewport &vp, int x, int y)
 	/* Select which hit to handle based on priority */
 	if (last_st != nullptr) {
 		if (Station::IsExpected(last_st)) {
-			ShowStationViewWindow(last_st->index);
+			_settings_client.gui.mobile_ui ? MobileSelectStation(last_st->index) : ShowStationViewWindow(last_st->index); // mobile-ui fork
 		} else {
 			ShowWaypointWindow(Waypoint::From(last_st));
 		}
 		return true;
 	} else if (last_t != nullptr) {
-		ShowTownViewWindow(last_t->index);
+		_settings_client.gui.mobile_ui ? MobileSelectTown(last_t->index) : ShowTownViewWindow(last_t->index); // mobile-ui fork
 		return true;
 	} else if (last_si != nullptr) {
 		HandleClickOnSign(last_si);

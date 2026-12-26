@@ -6091,6 +6091,20 @@ STR_MOBILE_ACTION_CLONE_SHARED                                  :Clone with shar
 STR_MOBILE_ACTION_TURN_AROUND                                   :Turn around
 STR_MOBILE_ACTION_SKIP_ORDER                                    :Skip order
 STR_MOBILE_ACTION_FULL_LOAD                                     :Full load
+STR_MOBILE_ACTION_CATCHMENT                                     :Coverage
+STR_MOBILE_ACTION_STATION_TRAINS                                :Trains
+STR_MOBILE_ACTION_STATION_ROAD_VEHICLES                         :Road vehicles
+STR_MOBILE_ACTION_STATION_SHIPS                                 :Ships
+STR_MOBILE_ACTION_STATION_AIRCRAFT                              :Aircraft
+STR_MOBILE_ACTION_CLOSE_AIRPORT                                 :Close airport
+STR_MOBILE_ACTION_ADVERTISE_SMALL                               :Small advertising
+STR_MOBILE_ACTION_ADVERTISE_MEDIUM                              :Medium advertising
+STR_MOBILE_ACTION_ADVERTISE_LARGE                               :Large advertising
+STR_MOBILE_ACTION_ROAD_REBUILD                                  :Rebuild roads
+STR_MOBILE_ACTION_BUILD_STATUE                                  :Build statue
+STR_MOBILE_ACTION_FUND_BUILDINGS                                :Fund buildings
+STR_MOBILE_ACTION_BUY_RIGHTS                                    :Exclusive rights
+STR_MOBILE_ACTION_BRIBE                                         :Bribe
 STR_MOBILE_ACTION_BORROW_MAX                                    :Borrow maximum
 STR_MOBILE_ACTION_REPAY_MAX                                     :Repay loan
 
@@ -6098,5 +6112,12 @@ STR_MOBILE_ACTION_REPAY_MAX                                     :Repay loan
 STR_MOBILE_SELECTION_DETAILS                                    :Details
 STR_MOBILE_SELECTION_DETAILS_TOOLTIP                            :{BLACK}Open the details of the selected vehicle: profit, reliability, cargo
 STR_MOBILE_SELECTION_WINDOW                                     :Window
-STR_MOBILE_SELECTION_WINDOW_TOOLTIP                             :{BLACK}Open the full window of the selected vehicle, with its orders, refit and other buttons
-STR_MOBILE_SELECTION_INFO_TOOLTIP                               :{BLACK}Centre the view on the selected vehicle
+STR_MOBILE_SELECTION_WINDOW_TOOLTIP                             :{BLACK}Open the full window of the selection, with all its buttons
+STR_MOBILE_SELECTION_INFO_TOOLTIP                               :{BLACK}Centre the view on the selection
+STR_MOBILE_SELECTION_STATION_WAITING                            :{BLACK}Waiting: {ORANGE}{RAW_STRING}
+STR_MOBILE_SELECTION_STATION_NOTHING_WAITING                    :{BLACK}Waiting: {ORANGE}nothing
+STR_MOBILE_SELECTION_STATION_RATINGS                            :{BLACK}Ratings: {ORANGE}{RAW_STRING}
+STR_MOBILE_SELECTION_STATION_NO_RATINGS                         :{BLACK}Ratings: {ORANGE}none yet
+STR_MOBILE_SELECTION_STATION_RATING                             :{STRING} {NUM}%
+STR_MOBILE_SELECTION_TOWN_RATING                                :{BLACK}Your rating: {ORANGE}{STRING}
+STR_MOBILE_SELECTION_TOWN_NO_RATING                             :{BLACK}Your rating: {ORANGE}none yet

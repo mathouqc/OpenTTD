@@ -22,11 +22,16 @@
 #include "../misc_cmd.h"
 #include "../order_cmd.h"
 #include "../roadveh_cmd.h"
+#include "../station_base.h"
+#include "../station_cmd.h"
+#include "../town.h"
+#include "../town_cmd.h"
 #include "../train_cmd.h"
 #include "../vehicle_base.h"
 #include "../vehicle_cmd.h"
 #include "../vehicle_func.h"
 #include "../vehicle_gui.h"
+#include "../viewport_func.h"
 #include "../table/sprites.h"
 #include "../table/strings.h"
 
@@ -260,6 +265,178 @@ static bool FullLoadExecute(const MobileActionTarget &target)
 	return Command<Commands::ModifyOrder>::Post(STR_ERROR_CAN_T_MODIFY_THIS_ORDER, v->tile, v->index, v->cur_real_order_index, MOF_LOAD, to_underlying(load_type));
 }
 
+/**
+ * Get the station of a target.
+ * @param target Target.
+ * @return The station, or nullptr if the target is not a station or the station is gone.
+ */
+static const Station *GetStation(const MobileActionTarget &target)
+{
+	if (target.type != MobileActionTargetType::Station) return nullptr;
+	return Station::GetIfValid(target.station);
+}
+
+/* Catchment: station_gui.cpp, StationViewWindow::OnClick, WID_SV_CATCHMENT; enabled when the station has any facility. */
+
+static bool CatchmentAvailable(const MobileActionTarget &target)
+{
+	const Station *st = GetStation(target);
+	return st != nullptr && st->facilities.Any();
+}
+
+/* The original lowers the button while this station's catchment is shown. */
+static bool CatchmentActive(const MobileActionTarget &target)
+{
+	extern const Station *_viewport_highlight_station;
+	const Station *st = GetStation(target);
+	return st != nullptr && _viewport_highlight_station == st;
+}
+
+static bool CatchmentExecute(const MobileActionTarget &target)
+{
+	const Station *st = GetStation(target);
+	if (st == nullptr) return false;
+	SetViewportCatchmentStation(st, !CatchmentActive(target));
+	return true;
+}
+
+/*
+ * Vehicle lists: station_gui.cpp, StationViewWindow::OnClick, WID_SV_TRAINS to WID_SV_PLANES; the original
+ * disables the button of a vehicle type the station has no facility for, the mobile interface hides it.
+ */
+
+/**
+ * Whether a station has a facility for a vehicle type.
+ * @param target Target.
+ * @param type Vehicle type.
+ * @return Whether the target is a station that vehicles of the type can stop at.
+ */
+static bool StationServesType(const MobileActionTarget &target, VehicleType type)
+{
+	const Station *st = GetStation(target);
+	if (st == nullptr) return false;
+	switch (type) {
+		case VehicleType::Train: return st->facilities.Test(StationFacility::Train);
+		case VehicleType::Road: return st->facilities.Any({StationFacility::TruckStop, StationFacility::BusStop});
+		case VehicleType::Ship: return st->facilities.Test(StationFacility::Dock);
+		case VehicleType::Aircraft: return st->facilities.Test(StationFacility::Airport);
+		default: return false;
+	}
+}
+
+/**
+ * Open the list of vehicles of a type that stop at a station.
+ * @param target Target.
+ * @param type Vehicle type.
+ * @return Whether the target is a station.
+ */
+static bool ShowStationVehicles(const MobileActionTarget &target, VehicleType type)
+{
+	const Station *st = GetStation(target);
+	if (st == nullptr) return false;
+	ShowVehicleListWindow(st->owner, type, st->index);
+	return true;
+}
+
+static SpriteID StationTrainsIcon(const MobileActionTarget &) { return SPR_IMG_TRAINLIST; }
+static SpriteID StationRoadVehiclesIcon(const MobileActionTarget &) { return SPR_IMG_TRUCKLIST; }
+static SpriteID StationShipsIcon(const MobileActionTarget &) { return SPR_IMG_SHIPLIST; }
+static SpriteID StationAircraftIcon(const MobileActionTarget &) { return SPR_IMG_AIRPLANESLIST; }
+static bool StationTrainsShown(const MobileActionTarget &target) { return StationServesType(target, VehicleType::Train); }
+static bool StationRoadVehiclesShown(const MobileActionTarget &target) { return StationServesType(target, VehicleType::Road); }
+static bool StationShipsShown(const MobileActionTarget &target) { return StationServesType(target, VehicleType::Ship); }
+static bool StationAircraftShown(const MobileActionTarget &target) { return StationServesType(target, VehicleType::Aircraft); }
+static bool StationTrainsExecute(const MobileActionTarget &target) { return ShowStationVehicles(target, VehicleType::Train); }
+static bool StationRoadVehiclesExecute(const MobileActionTarget &target) { return ShowStationVehicles(target, VehicleType::Road); }
+static bool StationShipsExecute(const MobileActionTarget &target) { return ShowStationVehicles(target, VehicleType::Ship); }
+static bool StationAircraftExecute(const MobileActionTarget &target) { return ShowStationVehicles(target, VehicleType::Aircraft); }
+
+/* Close airport: station_gui.cpp, StationViewWindow::OnClick, WID_SV_CLOSE_AIRPORT; only the owner may use it. */
+
+static SpriteID CloseAirportIcon(const MobileActionTarget &)
+{
+	return SPR_IMG_AIRPORT;
+}
+
+static bool CloseAirportAvailable(const MobileActionTarget &target)
+{
+	const Station *st = GetStation(target);
+	return st != nullptr && st->owner == _local_company;
+}
+
+/* The original lowers the button while the airport is closed. */
+static bool CloseAirportActive(const MobileActionTarget &target)
+{
+	const Station *st = GetStation(target);
+	return st != nullptr && st->facilities.Test(StationFacility::Airport) && st->airport.blocks.Test(AirportBlock::AirportClosed);
+}
+
+static bool CloseAirportExecute(const MobileActionTarget &target)
+{
+	const Station *st = GetStation(target);
+	if (st == nullptr) return false;
+	return Command<Commands::OpenCloseAirport>::Post(st->index);
+}
+
+/*
+ * Town actions: town_gui.cpp, TownAuthorityWindow::OnClick, WID_TA_EXECUTE for the selected action. The
+ * original lists all actions and greys the ones GetMaskOfTownActions leaves out; so does the mobile interface.
+ */
+
+/**
+ * Get the town of a target.
+ * @param target Target.
+ * @return The town, or nullptr if the target is not a town or the town is gone.
+ */
+static const Town *GetTown(const MobileActionTarget &target)
+{
+	if (target.type != MobileActionTargetType::Town) return nullptr;
+	return Town::GetIfValid(target.town);
+}
+
+/**
+ * Whether the local company can do a town action now: allowed by the settings and the town, and affordable.
+ * @param target Target.
+ * @param action Town action.
+ * @return Whether the original's "Do it" button would be enabled for the action.
+ */
+static bool TownActionAvailable(const MobileActionTarget &target, TownAction action)
+{
+	const Town *t = GetTown(target);
+	return t != nullptr && GetMaskOfTownActions(_local_company, t).Test(action);
+}
+
+/**
+ * Do a town action.
+ * @param target Target.
+ * @param action Town action.
+ * @return Whether the command succeeded.
+ */
+static bool TownActionExecute(const MobileActionTarget &target, TownAction action)
+{
+	const Town *t = GetTown(target);
+	if (t == nullptr) return false;
+	return Command<Commands::TownAction>::Post(STR_ERROR_CAN_T_DO_THIS, t->xy, t->index, action);
+}
+
+/**
+ * Cost of a town action, as the local authority window shows it.
+ * @param action Town action.
+ * @return The cost.
+ */
+static Money TownActionCost(TownAction action)
+{
+	return _price[Price::TownAction] * GetTownActionCost(action) >> 8;
+}
+
+/** Functions for one town action, so the action table can point at them. */
+template <TownAction Action>
+struct TownActionFuncs {
+	static bool Available(const MobileActionTarget &target) { return TownActionAvailable(target, Action); }
+	static bool Execute(const MobileActionTarget &target) { return TownActionExecute(target, Action); }
+	static Money Cost(const MobileActionTarget &) { return TownActionCost(Action); }
+};
+
 /* Loan: company_gui.cpp, CompanyFinancesWindow::OnClick, WID_CF_INCREASE_LOAN and WID_CF_REPAY_LOAN with Ctrl. */
 
 static SpriteID FinanceIcon(const MobileActionTarget &)
@@ -309,6 +486,20 @@ static const MobileAction _mobile_actions[] = {
 	{MobileActionID::VehicleTurnAround, "vehicle.turn_around", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_TURN_AROUND, TurnAroundIcon, TurnAroundAvailable, nullptr, TurnAroundExecute},
 	{MobileActionID::VehicleSkipOrder, "vehicle.skip_order", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_SKIP_ORDER, SkipOrderIcon, SkipOrderAvailable, nullptr, SkipOrderExecute},
 	{MobileActionID::VehicleFullLoad, "vehicle.full_load", MobileActionTargetType::Vehicle, STR_MOBILE_ACTION_FULL_LOAD, FullLoadIcon, FullLoadAvailable, FullLoadActive, FullLoadExecute},
+	{MobileActionID::StationCatchment, "station.catchment", MobileActionTargetType::Station, STR_MOBILE_ACTION_CATCHMENT, nullptr, CatchmentAvailable, CatchmentActive, CatchmentExecute},
+	{MobileActionID::StationTrains, "station.trains", MobileActionTargetType::Station, STR_MOBILE_ACTION_STATION_TRAINS, StationTrainsIcon, StationTrainsShown, nullptr, StationTrainsExecute, StationTrainsShown},
+	{MobileActionID::StationRoadVehicles, "station.road_vehicles", MobileActionTargetType::Station, STR_MOBILE_ACTION_STATION_ROAD_VEHICLES, StationRoadVehiclesIcon, StationRoadVehiclesShown, nullptr, StationRoadVehiclesExecute, StationRoadVehiclesShown},
+	{MobileActionID::StationShips, "station.ships", MobileActionTargetType::Station, STR_MOBILE_ACTION_STATION_SHIPS, StationShipsIcon, StationShipsShown, nullptr, StationShipsExecute, StationShipsShown},
+	{MobileActionID::StationAircraft, "station.aircraft", MobileActionTargetType::Station, STR_MOBILE_ACTION_STATION_AIRCRAFT, StationAircraftIcon, StationAircraftShown, nullptr, StationAircraftExecute, StationAircraftShown},
+	{MobileActionID::StationCloseAirport, "station.close_airport", MobileActionTargetType::Station, STR_MOBILE_ACTION_CLOSE_AIRPORT, CloseAirportIcon, CloseAirportAvailable, CloseAirportActive, CloseAirportExecute, StationAircraftShown},
+	{MobileActionID::TownAdvertiseSmall, "town.advertise_small", MobileActionTargetType::Town, STR_MOBILE_ACTION_ADVERTISE_SMALL, nullptr, TownActionFuncs<TownAction::AdvertiseSmall>::Available, nullptr, TownActionFuncs<TownAction::AdvertiseSmall>::Execute, nullptr, TownActionFuncs<TownAction::AdvertiseSmall>::Cost},
+	{MobileActionID::TownAdvertiseMedium, "town.advertise_medium", MobileActionTargetType::Town, STR_MOBILE_ACTION_ADVERTISE_MEDIUM, nullptr, TownActionFuncs<TownAction::AdvertiseMedium>::Available, nullptr, TownActionFuncs<TownAction::AdvertiseMedium>::Execute, nullptr, TownActionFuncs<TownAction::AdvertiseMedium>::Cost},
+	{MobileActionID::TownAdvertiseLarge, "town.advertise_large", MobileActionTargetType::Town, STR_MOBILE_ACTION_ADVERTISE_LARGE, nullptr, TownActionFuncs<TownAction::AdvertiseLarge>::Available, nullptr, TownActionFuncs<TownAction::AdvertiseLarge>::Execute, nullptr, TownActionFuncs<TownAction::AdvertiseLarge>::Cost},
+	{MobileActionID::TownRoadRebuild, "town.road_rebuild", MobileActionTargetType::Town, STR_MOBILE_ACTION_ROAD_REBUILD, nullptr, TownActionFuncs<TownAction::RoadRebuild>::Available, nullptr, TownActionFuncs<TownAction::RoadRebuild>::Execute, nullptr, TownActionFuncs<TownAction::RoadRebuild>::Cost},
+	{MobileActionID::TownBuildStatue, "town.build_statue", MobileActionTargetType::Town, STR_MOBILE_ACTION_BUILD_STATUE, nullptr, TownActionFuncs<TownAction::BuildStatue>::Available, nullptr, TownActionFuncs<TownAction::BuildStatue>::Execute, nullptr, TownActionFuncs<TownAction::BuildStatue>::Cost},
+	{MobileActionID::TownFundBuildings, "town.fund_buildings", MobileActionTargetType::Town, STR_MOBILE_ACTION_FUND_BUILDINGS, nullptr, TownActionFuncs<TownAction::FundBuildings>::Available, nullptr, TownActionFuncs<TownAction::FundBuildings>::Execute, nullptr, TownActionFuncs<TownAction::FundBuildings>::Cost},
+	{MobileActionID::TownBuyRights, "town.buy_rights", MobileActionTargetType::Town, STR_MOBILE_ACTION_BUY_RIGHTS, nullptr, TownActionFuncs<TownAction::BuyRights>::Available, nullptr, TownActionFuncs<TownAction::BuyRights>::Execute, nullptr, TownActionFuncs<TownAction::BuyRights>::Cost},
+	{MobileActionID::TownBribe, "town.bribe", MobileActionTargetType::Town, STR_MOBILE_ACTION_BRIBE, nullptr, TownActionFuncs<TownAction::Bribe>::Available, nullptr, TownActionFuncs<TownAction::Bribe>::Execute, nullptr, TownActionFuncs<TownAction::Bribe>::Cost},
 	{MobileActionID::CompanyBorrowMax, "company.borrow_max", MobileActionTargetType::Company, STR_MOBILE_ACTION_BORROW_MAX, FinanceIcon, BorrowMaxAvailable, nullptr, BorrowMaxExecute},
 	{MobileActionID::CompanyRepayMax, "company.repay_max", MobileActionTargetType::Company, STR_MOBILE_ACTION_REPAY_MAX, FinanceIcon, RepayMaxAvailable, nullptr, RepayMaxExecute},
 };

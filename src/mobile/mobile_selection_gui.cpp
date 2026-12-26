@@ -8,24 +8,30 @@
 /**
  * @file mobile_selection_gui.cpp Selection bar of the mobile-ui fork.
  *
- * With the mobile interface on, clicking a vehicle on the map selects it
- * instead of opening its window. A bar at the bottom of the screen then shows
- * its name, its status and its actions as large labelled buttons, plus a
- * button for the original window. Clicking empty map clears the selection.
+ * With the mobile interface on, clicking a vehicle, a station or a town's name
+ * on the map selects it instead of opening its window. A bar at the bottom of
+ * the screen then shows its name, a few lines of information and its actions
+ * as large labelled buttons, plus a button for the original window. Clicking
+ * empty map clears the selection.
  */
 
 #include "../stdafx.h"
 #include "mobile_action.h"
 #include "mobile_selection_gui.h"
 #include "../aircraft.h"
+#include "../company_base.h"
 #include "../company_func.h"
 #include "../core/backup_type.hpp"
 #include "../core/geometry_func.hpp"
 #include "../gfx_func.h"
 #include "../palette_func.h"
+#include "../station_base.h"
+#include "../station_func.h"
 #include "../settings_type.h"
 #include "../strings_func.h"
+#include "../town.h"
 #include "../train.h"
+#include "../cargotype.h"
 #include "../vehicle_base.h"
 #include "../vehicle_gui.h"
 #include "../viewport_func.h"
@@ -43,7 +49,8 @@
 /** Widgets of the selection bar. */
 enum MobileSelectionWidgets : WidgetID {
 	WID_MS_INFO, ///< Name, status and profit of the selected vehicle; click to centre the view on it.
-	WID_MS_DETAILS, ///< Open the original details window (profit, reliability, cargo).
+	WID_MS_DETAILS_SEL, ///< Shows the details button for vehicles only.
+	WID_MS_DETAILS, ///< Open the original details window of a vehicle (profit, reliability, cargo).
 	WID_MS_WINDOW, ///< Open the original vehicle window (orders, refit, ...).
 	WID_MS_CLOSE, ///< Clear the selection.
 	WID_MS_ACTIONS, ///< Action buttons, drawn by the window.
@@ -140,10 +147,80 @@ static void ForEachHighlightedPart(const Vehicle *v, F func)
 	}
 }
 
-/** Bar at the bottom of the screen for the selected vehicle. */
+/**
+ * Get the text of a station's waiting cargo, largest amounts first.
+ * @param st Station.
+ * @return Up to three cargo amounts, or an empty string when nothing waits.
+ */
+static std::string GetMobileStationWaiting(const Station *st)
+{
+	std::vector<std::pair<uint, CargoType>> waiting;
+	for (const CargoSpec *cs : _sorted_cargo_specs) {
+		const GoodsEntry &ge = st->goods[cs->Index()];
+		uint amount = ge.HasData() ? ge.GetData().cargo.TotalCount() : 0;
+		if (amount > 0) waiting.emplace_back(amount, cs->Index());
+	}
+	std::stable_sort(waiting.begin(), waiting.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+	std::string text;
+	for (size_t i = 0; i < std::min<size_t>(waiting.size(), 3); i++) {
+		if (!text.empty()) text += ", ";
+		text += GetString(STR_JUST_CARGO, waiting[i].second, waiting[i].first);
+	}
+	return text;
+}
+
+/**
+ * Get the text of a station's cargo ratings, as the station window shows them.
+ * @param st Station.
+ * @return The rating of each cargo that has one, or an empty string.
+ */
+static std::string GetMobileStationRatings(const Station *st)
+{
+	std::string text;
+	for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
+		const GoodsEntry &ge = st->goods[cs->Index()];
+		if (!ge.HasRating()) continue;
+		if (!text.empty()) text += ", ";
+		text += GetString(STR_MOBILE_SELECTION_STATION_RATING, cs->name, ToPercent8(ge.rating));
+	}
+	return text;
+}
+
+/**
+ * Name of a town rating, as the local authority window shows it (TownAuthorityWindow::GetRatingString).
+ * @param rating Rating.
+ * @return Its name.
+ */
+static StringID GetMobileTownRatingString(int rating)
+{
+	if (rating > RATING_EXCELLENT) return STR_CARGO_RATING_OUTSTANDING;
+	if (rating > RATING_VERYGOOD) return STR_CARGO_RATING_EXCELLENT;
+	if (rating > RATING_GOOD) return STR_CARGO_RATING_VERY_GOOD;
+	if (rating > RATING_MEDIOCRE) return STR_CARGO_RATING_GOOD;
+	if (rating > RATING_POOR) return STR_CARGO_RATING_MEDIOCRE;
+	if (rating > RATING_VERYPOOR) return STR_CARGO_RATING_POOR;
+	if (rating > RATING_APPALLING) return STR_CARGO_RATING_VERY_POOR;
+	return STR_CARGO_RATING_APPALLING;
+}
+
+/**
+ * Get the actions that have a button for a target.
+ * @param target Target.
+ * @return The actions, in display order.
+ */
+static std::vector<const MobileAction *> GetShownActions(const MobileActionTarget &target)
+{
+	std::vector<const MobileAction *> actions;
+	for (const MobileAction &action : GetMobileActions()) {
+		if (action.IsShown(target)) actions.push_back(&action);
+	}
+	return actions;
+}
+
+/** Bar at the bottom of the screen for the selected vehicle, station or town. */
 struct MobileSelectionWindow : Window {
-	VehicleID vehicle = VehicleID::Invalid(); ///< Selected vehicle.
-	std::vector<const MobileAction *> actions; ///< Vehicle actions, one button each, in display order.
+	MobileActionTarget target; ///< What is selected.
+	std::vector<const MobileAction *> actions; ///< Actions with a button for the target, in display order.
 	int button_width = 0; ///< Width of one action button.
 
 	/** Where a press on empty map started, to close the bar only if it ends as a tap rather than a drag. */
@@ -155,12 +232,12 @@ struct MobileSelectionWindow : Window {
 	};
 	std::optional<PendingTap> pending_tap; ///< Press on empty map that may close the bar, if any.
 
-	MobileSelectionWindow(WindowDesc &desc, VehicleID vehicle) : Window(desc), vehicle(vehicle)
+	MobileSelectionWindow(WindowDesc &desc, const MobileActionTarget &target) : Window(desc), target(target), actions(GetShownActions(target))
 	{
-		for (const MobileAction &action : GetMobileActions()) {
-			if (action.target_type == MobileActionTargetType::Vehicle) this->actions.push_back(&action);
-		}
-		this->InitNested(0);
+		this->CreateNestedTree();
+		/* Only vehicles have a details window. */
+		this->GetWidget<NWidgetStacked>(WID_MS_DETAILS_SEL)->SetDisplayedPlane(target.type == MobileActionTargetType::Vehicle ? 0 : SZSP_NONE);
+		this->FinishInitNested(0);
 		this->MarkHighlightDirty();
 	}
 
@@ -177,27 +254,45 @@ struct MobileSelectionWindow : Window {
 		if (v != nullptr) ForEachHighlightedPart(v, [](const Vehicle *u) { u->MarkAllViewportsDirty(); });
 	}
 
-	/** @return The selected vehicle, or nullptr if it is gone. */
+	/** @return The selected vehicle, or nullptr if none is or it is gone. */
 	const Vehicle *GetVehicle() const
 	{
-		const Vehicle *v = Vehicle::GetIfValid(this->vehicle);
+		if (this->target.type != MobileActionTargetType::Vehicle) return nullptr;
+		const Vehicle *v = Vehicle::GetIfValid(this->target.vehicle);
 		return (v != nullptr && v->IsPrimaryVehicle()) ? v : nullptr;
 	}
 
-	/** @return Target of the action buttons. */
-	MobileActionTarget GetTarget() const
+	/** @return The selected station, or nullptr if none is or it is gone. */
+	const Station *GetStation() const
 	{
-		return MobileActionTarget::Vehicle(this->vehicle);
+		return this->target.type == MobileActionTargetType::Station ? Station::GetIfValid(this->target.station) : nullptr;
+	}
+
+	/** @return The selected town, or nullptr if none is or it is gone. */
+	const Town *GetTown() const
+	{
+		return this->target.type == MobileActionTargetType::Town ? Town::GetIfValid(this->target.town) : nullptr;
+	}
+
+	/** @return Whether the selected thing still exists. */
+	bool IsTargetValid() const
+	{
+		switch (this->target.type) {
+			case MobileActionTargetType::Vehicle: return this->GetVehicle() != nullptr;
+			case MobileActionTargetType::Station: return this->GetStation() != nullptr;
+			case MobileActionTargetType::Town: return this->GetTown() != nullptr;
+			default: return false;
+		}
 	}
 
 	/**
-	 * Select another vehicle.
-	 * @param vehicle Front of the vehicle.
+	 * Select something else that has the same buttons, without rebuilding the bar.
+	 * @param target New target.
 	 */
-	void SetVehicle(VehicleID vehicle)
+	void SetTarget(const MobileActionTarget &target)
 	{
 		this->MarkHighlightDirty();
-		this->vehicle = vehicle;
+		this->target = target;
 		this->MarkHighlightDirty();
 		this->pending_tap.reset();
 		this->SetDirty();
@@ -237,12 +332,28 @@ struct MobileSelectionWindow : Window {
 		return {(_screen.width - sm_width) / 2, bottom - sm_height};
 	}
 
+	/** @return Size of the largest action icon, or zero if no action has one. */
+	Dimension GetIconSize() const
+	{
+		Dimension icon = {0, 0};
+		for (const MobileAction *action : this->actions) {
+			if (action->icon != nullptr) icon = maxdim(icon, GetSpriteSize(action->icon(this->target)));
+		}
+		return icon;
+	}
+
+	/** @return Whether any action button shows a cost. */
+	bool HasCosts() const
+	{
+		return std::ranges::any_of(this->actions, [](const MobileAction *action) { return action->cost != nullptr; });
+	}
+
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
 		switch (widget) {
 			case WID_MS_INFO:
 				size.width = std::max<uint>(size.width, ScaleGUITrad(160));
-				{
+				if (this->target.type == MobileActionTargetType::Vehicle) {
 					/* Wide enough for the profit line with large amounts. */
 					uint64_t max_value = GetParamMaxValue(1'000'000);
 					StringID profit = TimerGameEconomy::UsingWallclockUnits() ? STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD : STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR;
@@ -252,70 +363,100 @@ struct MobileSelectionWindow : Window {
 				break;
 
 			case WID_MS_ACTIONS: {
-				/* Icons depend on the vehicle type; measure them for the invalid target, which gives the train's. */
-				Dimension icon = {0, 0};
-				for (const MobileAction *action : this->actions) {
-					icon = maxdim(icon, GetSpriteSize(action->icon(MobileActionTarget::Vehicle(VehicleID::Invalid()))));
-				}
-				/* Wide enough for the icon and the longest word of any label, so labels wrap between words. */
+				Dimension icon = this->GetIconSize();
+				/* Wide enough for the icon, the longest word of any label, and any cost, so labels wrap between words. */
 				int content_width = icon.width;
 				for (const MobileAction *action : this->actions) {
 					std::string label = GetString(action->label);
 					for (std::string_view word : SplitWords(label)) {
 						content_width = std::max<int>(content_width, GetStringBoundingBox(word).width);
 					}
+					if (action->cost != nullptr) content_width = std::max<int>(content_width, GetStringBoundingBox(GetString(STR_JUST_CURRENCY_SHORT, action->cost(this->target))).width);
 				}
 				const RectPadding &pad = WidgetDimensions::scaled.framerect;
 				this->button_width = std::max<int>(ScaleGUITrad(64), content_width + pad.Horizontal() + 2 * WidgetDimensions::scaled.hsep_normal);
-				/* The icon, then a label of up to two lines. */
+				/* The icon, a label of up to two lines, then the cost. */
 				size.width = this->button_width * static_cast<int>(this->actions.size());
-				size.height = pad.Vertical() + icon.height + WidgetDimensions::scaled.vsep_normal + 2 * GetCharacterHeight(FontSize::Normal);
+				size.height = pad.Vertical() + 2 * GetCharacterHeight(FontSize::Normal);
+				if (icon.height > 0) size.height += icon.height + WidgetDimensions::scaled.vsep_normal;
+				if (this->HasCosts()) size.height += GetCharacterHeight(FontSize::Normal);
 				break;
 			}
 		}
 	}
 
+	/**
+	 * Draw the information lines of the selection.
+	 * @param r Rectangle of the information panel.
+	 */
+	void DrawInfo(const Rect &r) const
+	{
+		Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
+		int line = GetCharacterHeight(FontSize::Normal);
+		int top = CentreBounds(tr.top, tr.bottom, 3 * line);
+
+		if (const Vehicle *v = this->GetVehicle(); v != nullptr) {
+			DrawString(tr.left, tr.right, top, GetString(STR_VEHICLE_NAME, v->index), TextColour::Black);
+
+			bool rtl = _current_text_dir == TD_RTL;
+			SpriteID flag = v->vehstatus.Test(VehState::Stopped) ? SPR_FLAG_VEH_STOPPED : v->vehicle_flags.Test(VehicleFlag::PathfinderLost) ? SPR_WARNING_SIGN : SPR_FLAG_VEH_RUNNING;
+			Dimension flag_size = GetSpriteSize(flag);
+			Rect status = tr.WithY(top + line, top + 2 * line - 1);
+			DrawSpriteIgnorePadding(flag, PAL_NONE, status.WithWidth(flag_size.width, rtl), {AlignmentH::Centre, AlignmentV::Middle});
+			status = status.Indent(flag_size.width + WidgetDimensions::scaled.hsep_normal, rtl);
+			DrawString(status.left, status.right, status.top, GetMobileVehicleStatus(v), TextColour::Black);
+
+			/* Same line as the original details window, without its "min. performance" part, to save space. */
+			StringID profit = TimerGameEconomy::UsingWallclockUnits() ? STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD : STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR;
+			DrawString(tr.left, tr.right, top + 2 * line, GetString(profit, v->GetDisplayProfitThisYear(), v->GetDisplayProfitLastYear()), TextColour::Black);
+		} else if (const Station *st = this->GetStation(); st != nullptr) {
+			DrawString(tr.left, tr.right, top, GetString(STR_STATION_NAME, st->index), TextColour::Black);
+			std::string waiting = GetMobileStationWaiting(st);
+			DrawString(tr.left, tr.right, top + line, waiting.empty() ? GetString(STR_MOBILE_SELECTION_STATION_NOTHING_WAITING) : GetString(STR_MOBILE_SELECTION_STATION_WAITING, waiting));
+			std::string ratings = GetMobileStationRatings(st);
+			DrawString(tr.left, tr.right, top + 2 * line, ratings.empty() ? GetString(STR_MOBILE_SELECTION_STATION_NO_RATINGS) : GetString(STR_MOBILE_SELECTION_STATION_RATINGS, ratings));
+		} else if (const Town *t = this->GetTown(); t != nullptr) {
+			DrawString(tr.left, tr.right, top, GetString(STR_TOWN_NAME, t->index), TextColour::Black);
+			DrawString(tr.left, tr.right, top + line, GetString(STR_TOWN_VIEW_POPULATION_HOUSES, t->cache.population, t->cache.num_houses));
+			bool rated = Company::IsValidID(_local_company) && t->have_ratings.Test(_local_company);
+			DrawString(tr.left, tr.right, top + 2 * line, rated ? GetString(STR_MOBILE_SELECTION_TOWN_RATING, GetMobileTownRatingString(t->ratings[_local_company])) : GetString(STR_MOBILE_SELECTION_TOWN_NO_RATING));
+		}
+	}
+
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
-		const Vehicle *v = this->GetVehicle();
-		if (v == nullptr) return;
+		if (!this->IsTargetValid()) return;
 
 		switch (widget) {
-			case WID_MS_INFO: {
-				Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
-				int line = GetCharacterHeight(FontSize::Normal);
-				int top = CentreBounds(tr.top, tr.bottom, 3 * line);
-				DrawString(tr.left, tr.right, top, GetString(STR_VEHICLE_NAME, v->index), TextColour::Black);
-
-				bool rtl = _current_text_dir == TD_RTL;
-				SpriteID flag = v->vehstatus.Test(VehState::Stopped) ? SPR_FLAG_VEH_STOPPED : v->vehicle_flags.Test(VehicleFlag::PathfinderLost) ? SPR_WARNING_SIGN : SPR_FLAG_VEH_RUNNING;
-				Dimension flag_size = GetSpriteSize(flag);
-				Rect status = tr.WithY(top + line, top + 2 * line - 1);
-				DrawSpriteIgnorePadding(flag, PAL_NONE, status.WithWidth(flag_size.width, rtl), {AlignmentH::Centre, AlignmentV::Middle});
-				status = status.Indent(flag_size.width + WidgetDimensions::scaled.hsep_normal, rtl);
-				DrawString(status.left, status.right, status.top, GetMobileVehicleStatus(v), TextColour::Black);
-
-				/* Same line as the original details window, without its "min. performance" part, to save space. */
-				StringID profit = TimerGameEconomy::UsingWallclockUnits() ? STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD : STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR;
-				DrawString(tr.left, tr.right, top + 2 * line, GetString(profit, v->GetDisplayProfitThisYear(), v->GetDisplayProfitLastYear()), TextColour::Black);
+			case WID_MS_INFO:
+				this->DrawInfo(r);
 				break;
-			}
 
 			case WID_MS_ACTIONS: {
-				MobileActionTarget target = this->GetTarget();
 				const RectPadding &pad = WidgetDimensions::scaled.framerect;
+				int line = GetCharacterHeight(FontSize::Normal);
+				bool has_costs = this->HasCosts();
 				for (size_t i = 0; i < this->actions.size(); i++) {
 					const MobileAction *action = this->actions[i];
 					Rect br = this->GetButtonRect(r, i);
-					bool available = action->IsAvailable(target);
-					DrawFrameRect(br, Colours::Grey, action->IsActive(target) ? FrameFlag::Lowered : FrameFlags{});
+					bool available = action->IsAvailable(this->target);
+					DrawFrameRect(br, Colours::Grey, action->IsActive(this->target) ? FrameFlag::Lowered : FrameFlags{});
 
 					Rect inner = br.Shrink(pad);
-					SpriteID icon = action->icon(target);
-					Dimension icon_size = GetSpriteSize(icon);
-					DrawSpriteIgnorePadding(icon, PAL_NONE, inner.WithHeight(icon_size.height), {AlignmentH::Centre, AlignmentV::Middle});
-					int label_top = inner.top + icon_size.height + WidgetDimensions::scaled.vsep_normal;
-					DrawStringMultiLine(inner.left, inner.right, label_top, inner.bottom, action->label, TextColour::Black, AlignmentH::Centre, false, FontSize::Normal);
+					if (has_costs) {
+						if (action->cost != nullptr) DrawString(inner.left, inner.right, inner.bottom - line + 1, GetString(STR_JUST_CURRENCY_SHORT, action->cost(this->target)), TextColour::Black, AlignmentH::Centre);
+						inner.bottom -= line;
+					}
+					if (action->icon != nullptr) {
+						SpriteID icon = action->icon(this->target);
+						Dimension icon_size = GetSpriteSize(icon);
+						DrawSpriteIgnorePadding(icon, PAL_NONE, inner.WithHeight(icon_size.height), {AlignmentH::Centre, AlignmentV::Middle});
+						inner.top += icon_size.height + WidgetDimensions::scaled.vsep_normal;
+						DrawStringMultiLine(inner, action->label, TextColour::Black, {AlignmentH::Centre, AlignmentV::Top}, false, FontSize::Normal);
+					} else {
+						/* Without an icon, the label fills the button. */
+						DrawStringMultiLine(inner, action->label, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle}, false, FontSize::Normal);
+					}
 
 					if (!available) {
 						GfxFillRect(br.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(Colours::Grey, Shade::Darker), FillRectMode::Checker);
@@ -339,31 +480,53 @@ struct MobileSelectionWindow : Window {
 		return r.WithX(r.left + offset, r.left + offset + this->button_width - 1);
 	}
 
+	/** Centre the main view on the selection. */
+	void ScrollToTarget() const
+	{
+		if (const Vehicle *v = this->GetVehicle(); v != nullptr) {
+			const Vehicle *moving_front = v->GetMovingFront();
+			ScrollMainWindowTo(moving_front->x_pos, moving_front->y_pos, moving_front->z_pos);
+		} else if (const Station *st = this->GetStation(); st != nullptr) {
+			ScrollMainWindowToTile(st->xy);
+		} else if (const Town *t = this->GetTown(); t != nullptr) {
+			ScrollMainWindowToTile(t->xy);
+		}
+	}
+
+	/** Open the original window of the selection. */
+	void ShowOriginalWindow() const
+	{
+		if (const Vehicle *v = this->GetVehicle(); v != nullptr) {
+			ShowVehicleViewWindow(v);
+		} else if (const Station *st = this->GetStation(); st != nullptr) {
+			ShowStationViewWindow(st->index);
+		} else if (const Town *t = this->GetTown(); t != nullptr) {
+			ShowTownViewWindow(t->index);
+		}
+	}
+
 	void OnClick(Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
-		const Vehicle *v = this->GetVehicle();
-		if (v == nullptr) return;
+		if (!this->IsTargetValid()) return;
 
 		switch (widget) {
-			case WID_MS_INFO: {
-				const Vehicle *moving_front = v->GetMovingFront();
-				ScrollMainWindowTo(moving_front->x_pos, moving_front->y_pos, moving_front->z_pos);
+			case WID_MS_INFO:
+				this->ScrollToTarget();
 				break;
-			}
 
 			case WID_MS_DETAILS:
-				ShowVehicleDetailsWindow(v);
+				if (const Vehicle *v = this->GetVehicle(); v != nullptr) ShowVehicleDetailsWindow(v);
 				break;
 
 			case WID_MS_WINDOW:
-				ShowVehicleViewWindow(v);
+				this->ShowOriginalWindow();
 				break;
 
 			case WID_MS_ACTIONS: {
 				Rect r = this->GetWidget<NWidgetBase>(WID_MS_ACTIONS)->GetCurrentRect();
 				for (size_t i = 0; i < this->actions.size(); i++) {
 					if (!this->GetButtonRect(r, i).Contains(pt)) continue;
-					ExecuteMobileAction(this->actions[i]->id, this->GetTarget());
+					ExecuteMobileAction(this->actions[i]->id, this->target);
 					this->SetDirty();
 					break;
 				}
@@ -384,10 +547,17 @@ struct MobileSelectionWindow : Window {
 		return false;
 	}
 
-	/** Follow the vehicle's state, and close when it is gone or the mobile interface is turned off. Also runs while paused. */
+	/**
+	 * Follow the selection's state; close when it is gone or the mobile interface is turned off, and
+	 * rebuild when its buttons change, e.g. a station got an airport. Also runs while paused.
+	 */
 	const IntervalTimer<TimerWindow> refresh_interval = {std::chrono::milliseconds(250), [this](auto) {
-		if (this->GetVehicle() == nullptr || !_settings_client.gui.mobile_ui) {
+		if (!this->IsTargetValid() || !_settings_client.gui.mobile_ui) {
 			this->Close();
+			return;
+		}
+		if (GetShownActions(this->target) != this->actions) {
+			MobileSelect(this->target);
 			return;
 		}
 		this->SetWidgetDirty(WID_MS_INFO);
@@ -399,7 +569,9 @@ static constexpr std::initializer_list<NWidgetPart> _nested_mobile_selection_wid
 	NWidget(NWID_VERTICAL),
 		NWidget(NWID_HORIZONTAL),
 			NWidget(WWT_PANEL, Colours::Grey, WID_MS_INFO), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_MOBILE_SELECTION_INFO_TOOLTIP), EndContainer(),
-			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_MS_DETAILS), SetFill(0, 1), SetStringTip(STR_MOBILE_SELECTION_DETAILS, STR_MOBILE_SELECTION_DETAILS_TOOLTIP),
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_MS_DETAILS_SEL),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_MS_DETAILS), SetFill(0, 1), SetStringTip(STR_MOBILE_SELECTION_DETAILS, STR_MOBILE_SELECTION_DETAILS_TOOLTIP),
+			EndContainer(),
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_MS_WINDOW), SetFill(0, 1), SetStringTip(STR_MOBILE_SELECTION_WINDOW, STR_MOBILE_SELECTION_WINDOW_TOOLTIP),
 			NWidget(WWT_CLOSEBOX, Colours::Grey, WID_MS_CLOSE), SetFill(0, 1),
 		EndContainer(),
@@ -416,18 +588,48 @@ static WindowDesc _mobile_selection_desc(
 );
 
 /**
+ * Select something: show the selection bar for it. A bar with the same buttons is reused; otherwise
+ * it is rebuilt, since its size depends on its buttons.
+ * @param target Vehicle (its front), station or town.
+ */
+void MobileSelect(const MobileActionTarget &target)
+{
+	MobileSelectionWindow *w = dynamic_cast<MobileSelectionWindow *>(FindWindowById(WindowClass::MobileSelection, 0));
+	if (w != nullptr) {
+		if (w->target.type == target.type && GetShownActions(target) == w->actions) {
+			w->SetTarget(target);
+			return;
+		}
+		w->Close();
+	}
+	new MobileSelectionWindow(_mobile_selection_desc, target);
+}
+
+/**
  * Select a vehicle: show the selection bar for it.
  * @param v Vehicle; its front is selected.
  */
 void MobileSelectVehicle(const Vehicle *v)
 {
-	VehicleID id = v->First()->index;
-	MobileSelectionWindow *w = dynamic_cast<MobileSelectionWindow *>(FindWindowById(WindowClass::MobileSelection, 0));
-	if (w != nullptr) {
-		w->SetVehicle(id);
-		return;
-	}
-	new MobileSelectionWindow(_mobile_selection_desc, id);
+	MobileSelect(MobileActionTarget::Vehicle(v->First()->index));
+}
+
+/**
+ * Select a station: show the selection bar for it.
+ * @param station Station (not a waypoint).
+ */
+void MobileSelectStation(StationID station)
+{
+	MobileSelect(MobileActionTarget::Station(station));
+}
+
+/**
+ * Select a town: show the selection bar for it.
+ * @param town Town.
+ */
+void MobileSelectTown(TownID town)
+{
+	MobileSelect(MobileActionTarget::Town(town));
 }
 
 /** The empty map was pressed: clear the selection when the press ends as a tap, but keep it when the map is dragged. */
@@ -498,5 +700,5 @@ void MobileDrawSelectionHighlight(const Viewport &vp, DrawPixelInfo dp, int x, i
 VehicleID GetMobileSelectedVehicle()
 {
 	const MobileSelectionWindow *w = dynamic_cast<const MobileSelectionWindow *>(FindWindowById(WindowClass::MobileSelection, 0));
-	return w != nullptr ? w->vehicle : VehicleID::Invalid();
+	return w != nullptr && w->target.type == MobileActionTargetType::Vehicle ? w->target.vehicle : VehicleID::Invalid();
 }
