@@ -44,6 +44,7 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
   - Vehicle details: the bar shows profit this year and last year; "Details" opens the original details window (profit, reliability, cargo) directly, and a new "Window" button opens the full vehicle window. Hook: `ShowVehicleDetailsWindow` in `vehicle_gui.cpp` is no longer static.
   - Highlight (2026-12-24): white corner marks around each part of the selected train or road vehicle (only the vehicle itself for ships and aircraft), drawn on top of signs and inside the vehicle's own bounding box so they leave no trail. Hook: one line at the end of `ViewportDoDraw` (`viewport.cpp`). `mobile_action select` now moves the view at once, so preview screenshots show the vehicle. Known limits: the marks also show in vehicle window viewports and in full-map screenshots; on long trains seen from afar, marks on every wagon can look busy.
   - Stations and towns (2026-12-25): tapping a station (its sign or any of its tiles) or a town's name sign selects it in the same bar; waypoints and hangars keep opening their windows. Station bar: name, waiting cargo (three largest amounts), cargo ratings; actions "Coverage" (catchment toggle), one vehicle list button per vehicle type the station serves, and "Close airport" for airports. Town bar: name, population and houses, your rating; all eight local authority actions with their cost on the button, greyed when not allowed or not affordable, bribe included (one tap does it, like "Do it"). "Window" opens the original window; "Details" is for vehicles only. Actions got two optional fields: `is_shown` (hidden buttons, e.g. the list for a vehicle type the station lacks) and `cost`; icons are now optional (label-only buttons). Hooks: the station and town cases of `CheckClickOnViewportSign` (`viewport.cpp`) and `ClickTile_Station` (`station_cmd.cpp`), one line each. Console: `mobile_action ... station <id>` / `town <id>`, plus `stations` and `towns`. Known limits: no map highlight for stations and towns (Coverage shows the station); houses cannot be tapped to select their town, only the sign; the airport action has no regression test, since the test save has no airport.
+  - Town coverage (2026-12-26): "Coverage" button first in the town bar, the town window's catchment toggle (`town.catchment`).
   - Phase 3 done.
 
 ## Text size (between Phase 3 steps, 2026-12-24)
@@ -51,18 +52,21 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
 - The Android build had no FreeType, so it could only use the sprite font; `freetype` is now in `os/android/vcpkg/vcpkg.json`. Without fontconfig there is no fallback font search for scripts the OpenTTD fonts do not cover.
 - Phone test: the smooth font is a clear win. With text size away from 100%, buttons sized from icons and buttons sized from text no longer match (some too small, some too big). Parked: staying on OpenGFX for now; revisit large-icon packs (abase) later.
 
-## Phase 4: context side panel (plan item 2)
+## Phase 4: context side panel (plan item 2) - parked
+- Parked (2026-12-29): the first try, docking the original windows on the side (4a), did not feel good on the phone and is not the priority. Kept on branch `WIP--mobile-ui-dock`.
 - One docked panel, two levels (summary, then details); first trains, then stations, then towns.
 - Reuse existing window content inside the panel before redesigning it.
 
-## Phase 5: actionable problems (plan item 4)
+## Phase 5: actionable problems (plan item 4) - parked
+- Parked (2026-12-29): not the priority for now.
 - Turn lost, stuck and unprofitable vehicle news into alerts that jump to the problem and offer a fix action.
 - Later: problem icons on the map.
 
 ## Phase 6: build tools (plan item 6)
 - Autorail by default, cost shown before building, click-click placement alongside drag, snapping to track ends and stations.
 
-## Phase 7: undo (plan item 5)
+## Phase 7: undo (plan item 5) - parked
+- Parked (2026-12-29): not the priority for now.
 - First only track build/remove, single player; then signals and stations.
 - Done by recording the inverse command, so no save format change.
 

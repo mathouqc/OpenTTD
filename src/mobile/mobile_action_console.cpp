@@ -113,8 +113,9 @@ static void PrintState(const MobileActionTarget &target)
 		const Town *t = Town::Get(target.town);
 		const Company *c = Company::GetIfValid(_local_company);
 		bool rated = c != nullptr && t->have_ratings.Test(c->index);
-		IConsolePrint(CC_DEFAULT, "town {}: money={} rating={} statue={} exclusivity={} exclusive_months={} road_rebuild_months={} fund_buildings_months={}",
-				t->index, c == nullptr ? Money(0) : c->money, rated ? t->ratings[c->index] : -1, c != nullptr && t->statues.Test(c->index),
+		extern const Town *_viewport_highlight_town;
+		IConsolePrint(CC_DEFAULT, "town {}: catchment_shown={} money={} rating={} statue={} exclusivity={} exclusive_months={} road_rebuild_months={} fund_buildings_months={}",
+				t->index, _viewport_highlight_town == t, c == nullptr ? Money(0) : c->money, rated ? t->ratings[c->index] : -1, c != nullptr && t->statues.Test(c->index),
 				t->exclusivity, t->exclusive_counter, t->road_build_months, t->fund_buildings_months);
 		return;
 	}

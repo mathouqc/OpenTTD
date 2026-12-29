@@ -73,6 +73,11 @@ mobile_action state station 0
 echo "-- Not available: lists and airport for facilities the station lacks"
 mobile_action run station.trains station 0
 mobile_action run station.close_airport station 0
+echo "-- Town coverage, twice to toggle back"
+mobile_action run town.catchment town 0
+mobile_action state town 0
+mobile_action run town.catchment town 0
+mobile_action state town 0
 echo "-- Towns: only advertising is affordable; after borrowing, a statue, road works and advertising"
 mobile_action towns
 mobile_action list town 0

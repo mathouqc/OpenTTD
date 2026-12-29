@@ -394,6 +394,29 @@ static const Town *GetTown(const MobileActionTarget &target)
 	return Town::GetIfValid(target.town);
 }
 
+/* Catchment: town_gui.cpp, TownViewWindow::OnClick, WID_TV_CATCHMENT; always enabled. */
+
+static bool TownCatchmentAvailable(const MobileActionTarget &target)
+{
+	return GetTown(target) != nullptr;
+}
+
+/* The original lowers the button while this town's catchment is shown. */
+static bool TownCatchmentActive(const MobileActionTarget &target)
+{
+	extern const Town *_viewport_highlight_town;
+	const Town *t = GetTown(target);
+	return t != nullptr && _viewport_highlight_town == t;
+}
+
+static bool TownCatchmentExecute(const MobileActionTarget &target)
+{
+	const Town *t = GetTown(target);
+	if (t == nullptr) return false;
+	SetViewportCatchmentTown(t, !TownCatchmentActive(target));
+	return true;
+}
+
 /**
  * Whether the local company can do a town action now: allowed by the settings and the town, and affordable.
  * @param target Target.
@@ -492,6 +515,7 @@ static const MobileAction _mobile_actions[] = {
 	{MobileActionID::StationShips, "station.ships", MobileActionTargetType::Station, STR_MOBILE_ACTION_STATION_SHIPS, StationShipsIcon, StationShipsShown, nullptr, StationShipsExecute, StationShipsShown},
 	{MobileActionID::StationAircraft, "station.aircraft", MobileActionTargetType::Station, STR_MOBILE_ACTION_STATION_AIRCRAFT, StationAircraftIcon, StationAircraftShown, nullptr, StationAircraftExecute, StationAircraftShown},
 	{MobileActionID::StationCloseAirport, "station.close_airport", MobileActionTargetType::Station, STR_MOBILE_ACTION_CLOSE_AIRPORT, CloseAirportIcon, CloseAirportAvailable, CloseAirportActive, CloseAirportExecute, StationAircraftShown},
+	{MobileActionID::TownCatchment, "town.catchment", MobileActionTargetType::Town, STR_MOBILE_ACTION_CATCHMENT, nullptr, TownCatchmentAvailable, TownCatchmentActive, TownCatchmentExecute},
 	{MobileActionID::TownAdvertiseSmall, "town.advertise_small", MobileActionTargetType::Town, STR_MOBILE_ACTION_ADVERTISE_SMALL, nullptr, TownActionFuncs<TownAction::AdvertiseSmall>::Available, nullptr, TownActionFuncs<TownAction::AdvertiseSmall>::Execute, nullptr, TownActionFuncs<TownAction::AdvertiseSmall>::Cost},
 	{MobileActionID::TownAdvertiseMedium, "town.advertise_medium", MobileActionTargetType::Town, STR_MOBILE_ACTION_ADVERTISE_MEDIUM, nullptr, TownActionFuncs<TownAction::AdvertiseMedium>::Available, nullptr, TownActionFuncs<TownAction::AdvertiseMedium>::Execute, nullptr, TownActionFuncs<TownAction::AdvertiseMedium>::Cost},
 	{MobileActionID::TownAdvertiseLarge, "town.advertise_large", MobileActionTargetType::Town, STR_MOBILE_ACTION_ADVERTISE_LARGE, nullptr, TownActionFuncs<TownAction::AdvertiseLarge>::Available, nullptr, TownActionFuncs<TownAction::AdvertiseLarge>::Execute, nullptr, TownActionFuncs<TownAction::AdvertiseLarge>::Cost},

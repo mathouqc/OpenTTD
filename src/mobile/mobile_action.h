@@ -78,6 +78,7 @@ enum class MobileActionID : uint8_t {
 	StationShips, ///< Open the list of ships that stop at the station.
 	StationAircraft, ///< Open the list of aircraft that stop at the station.
 	StationCloseAirport, ///< Close or reopen the station's airport.
+	TownCatchment, ///< Show or hide which houses of the town are near a station.
 	TownAdvertiseSmall, ///< Small advertising campaign (local authority).
 	TownAdvertiseMedium, ///< Medium advertising campaign (local authority).
 	TownAdvertiseLarge, ///< Large advertising campaign (local authority).
