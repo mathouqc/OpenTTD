@@ -8,8 +8,8 @@
 /*
  * mobile-ui fork: on a new map, builds for company 0 a road depot, two
  * drive-through bus stops in the biggest town and two buses with an order to
- * each stop. One runs; the other stays stopped in the depot. Only used to make
- * the test save.
+ * each stop. One runs; the other stays stopped in the depot. Then an
+ * airport out of town, for the airport actions. Only used to make the test save.
  */
 
 class MobileActionsSetup extends GSController {
@@ -95,6 +95,32 @@ function MobileActionsSetup::Start()
 	GSOrder.AppendOrder(parked, stops[0], GSOrder.OF_NONE);
 	GSOrder.AppendOrder(parked, stops[1], GSOrder.OF_NONE);
 	GSLog.Info("MobileActionsSetup: bus " + v + " runs between " + stops[0] + " and " + stops[1] + ", bus " + parked + " waits in depot " + depot);
+
+	/* An airport out of town (the small one expires in 1959, before the game starts), built last so the bus line keeps its station and vehicle IDs. */
+	local land = GSTileList();
+	local cx = GSMap.GetTileX(centre);
+	local cy = GSMap.GetTileY(centre);
+	local last = GSMap.GetMapSizeX() - 2;
+	land.AddRectangle(GSMap.GetTileIndex(cx > 21 ? cx - 20 : 1, cy > 21 ? cy - 20 : 1),
+			GSMap.GetTileIndex(cx + 20 < last ? cx + 20 : last, cy + 20 < last ? cy + 20 : last));
+	land.Valuate(GSMap.DistanceManhattan, centre);
+	land.KeepAboveValue(8);
+	land.Sort(GSList.SORT_BY_VALUE, GSList.SORT_ASCENDING);
+	local airport = null;
+	foreach (type in [GSAirport.AT_SMALL, GSAirport.AT_LARGE]) {
+		if (airport != null || !GSAirport.IsValidAirportType(type)) continue;
+		foreach (tile, _ in land) {
+			if (GSAirport.BuildAirport(tile, type, GSStation.STATION_NEW)) {
+				airport = tile;
+				break;
+			}
+		}
+	}
+	if (airport == null) {
+		GSLog.Error("MobileActionsSetup: could not find room for the airport (last error " + GSError.GetLastErrorString() + ").");
+		return;
+	}
+	GSLog.Info("MobileActionsSetup: airport at " + airport);
 
 	while (true) this.Sleep(1000);
 }

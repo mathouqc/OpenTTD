@@ -83,7 +83,7 @@ company 0: loan=100000 max_loan=300000
 company.borrow_max: done
 company 0: loan=300000 max_loan=300000
 company.repay_max: done
-company 0: loan=30000 max_loan=300000
+company 0: loan=40000 max_loan=300000
 -- Not available: clone outside a depot, depot and turn around inside one
 Action 'vehicle.clone' is not available for this target.
 Action 'vehicle.go_to_depot' is not available for this target.
@@ -95,6 +95,7 @@ Too many arguments: give at most one vehicle ID.
 -- Stations: list, coverage on and off, road vehicle list
 0: Hafingford
 1: Hafingford Central
+2: Tafingbourne Bridge Airport
 + station.catchment (Coverage)
 - station.trains (Trains) [hidden]
 + station.road_vehicles (Road vehicles)
@@ -117,18 +118,36 @@ station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehi
 -- Not available: lists and airport for facilities the station lacks
 Action 'station.trains' is not available for this target.
 Action 'station.close_airport' is not available for this target.
+-- Airport (station 2): close it, then open it again
++ station.catchment (Coverage)
+- station.trains (Trains) [hidden]
+- station.road_vehicles (Road vehicles) [hidden]
+- station.ships (Ships) [hidden]
++ station.aircraft (Aircraft)
++ station.close_airport (Close airport)
+station 2: owner=0 catchment_shown=false airport=true airport_closed=false vehicle_list_windows=1
+station.close_airport: done
+station 2: owner=0 catchment_shown=false airport=true airport_closed=true vehicle_list_windows=1
++ station.catchment (Coverage)
+- station.trains (Trains) [hidden]
+- station.road_vehicles (Road vehicles) [hidden]
+- station.ships (Ships) [hidden]
++ station.aircraft (Aircraft)
++ station.close_airport (Close airport) [on]
+station.close_airport: done
+station 2: owner=0 catchment_shown=false airport=true airport_closed=false vehicle_list_windows=1
 -- Town coverage, twice to toggle back
 town.catchment: done
-town 0: catchment_shown=true money=9579 rating=482 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+town 0: catchment_shown=true money=634 rating=447 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
 town.catchment: done
-town 0: catchment_shown=false money=9579 rating=482 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
--- Towns: only advertising is affordable; after borrowing, a statue, road works and advertising
+town 0: catchment_shown=false money=634 rating=447 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+-- Towns: nothing is affordable; after borrowing, a statue, road works and advertising
 0: Hafingford
 1: Tafingbourne Bridge
 2: Suthill
 3: Gedingbury
 + town.catchment (Coverage)
-+ town.advertise_small (Small advertising) cost=5859
+- town.advertise_small (Small advertising) cost=5859
 - town.advertise_medium (Medium advertising) cost=11718
 - town.advertise_large (Large advertising) cost=26367
 - town.road_rebuild (Rebuild roads) cost=102539
@@ -136,7 +155,7 @@ town 0: catchment_shown=false money=9579 rating=482 statue=false exclusivity=255
 - town.fund_buildings (Fund buildings) cost=155273
 - town.buy_rights (Exclusive rights) cost=342773
 - town.bribe (Bribe) cost=512695
-town 0: catchment_shown=false money=9579 rating=482 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+town 0: catchment_shown=false money=634 rating=447 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
 Action 'town.build_statue' is not available for this target.
 company.borrow_max: done
 + town.catchment (Coverage)
@@ -149,16 +168,16 @@ company.borrow_max: done
 - town.buy_rights (Exclusive rights) cost=342773
 - town.bribe (Bribe) cost=512695
 town.build_statue: done
-town 0: catchment_shown=false money=138954 rating=482 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+town 0: catchment_shown=false money=120009 rating=447 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
 town.road_rebuild: done
-town 0: catchment_shown=false money=36415 rating=482 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
+town 0: catchment_shown=false money=17470 rating=447 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
 town.advertise_small: done
-town 0: catchment_shown=false money=30556 rating=482 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
+town 0: catchment_shown=false money=11611 rating=447 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
 -- Not available: a second statue, and what the money no longer covers
 + town.catchment (Coverage)
 + town.advertise_small (Small advertising) cost=5859
-+ town.advertise_medium (Medium advertising) cost=11718
-+ town.advertise_large (Large advertising) cost=26367
+- town.advertise_medium (Medium advertising) cost=11718
+- town.advertise_large (Large advertising) cost=26367
 - town.road_rebuild (Rebuild roads) cost=102539
 - town.build_statue (Build statue) cost=140625
 - town.fund_buildings (Fund buildings) cost=155273
