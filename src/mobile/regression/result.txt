@@ -172,6 +172,8 @@ Give one town ID.
 -- A tap on a station selects it; a tap on empty land closes the bar
 view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=station 0 tool=off
 view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=off
+-- A tap on a house selects its town
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=town 0 tool=off
 -- A drag that starts on a station moves the map and selects nothing
 view: x=-3984 y=3520 zoom=2 centre_tile=45,24 selection=none tool=off
 -- Depot tool (road toolbar widget 5): a tap builds a depot

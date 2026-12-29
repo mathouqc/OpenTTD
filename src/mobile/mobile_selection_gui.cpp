@@ -30,6 +30,7 @@
 #include "../settings_type.h"
 #include "../strings_func.h"
 #include "../town.h"
+#include "../town_map.h"
 #include "../train.h"
 #include "../cargotype.h"
 #include "../vehicle_base.h"
@@ -635,6 +636,19 @@ void MobileSelectStation(StationID station)
 void MobileSelectTown(TownID town)
 {
 	MobileSelect(MobileActionTarget::Town(town));
+}
+
+/**
+ * A tile was clicked on the map, before its own click action: a house selects its town, which has
+ * no click action of its own, so that a whole town can be tapped rather than only its name sign.
+ * @param tile The tile.
+ * @return Whether the click was taken.
+ */
+bool MobileClickTile(TileIndex tile)
+{
+	if (!_settings_client.gui.mobile_ui || !IsTileType(tile, TileType::House)) return false;
+	MobileSelectTown(GetTownIndex(tile));
+	return true;
 }
 
 /** The empty map was pressed: clear the selection when the press ends as a tap, but keep it when the map is dragged. */

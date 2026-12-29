@@ -108,6 +108,10 @@ mobile_touch tap tile 45 22
 mobile_touch state
 mobile_touch tap tile 47 19
 mobile_touch state
+echo "-- A tap on a house selects its town"
+mobile_touch tap tile 43 22
+mobile_touch state
+mobile_touch tap tile 47 19
 echo "-- A drag that starts on a station moves the map and selects nothing"
 mobile_touch drag tile 45 22 by -60 -40
 mobile_touch state

@@ -12,6 +12,7 @@
 
 #include "../gfx_type.h"
 #include "../station_type.h"
+#include "../tile_type.h"
 #include "../town_type.h"
 #include "../vehicle_type.h"
 #include "../viewport_type.h"
@@ -22,6 +23,7 @@ void MobileSelect(const MobileActionTarget &target);
 void MobileSelectVehicle(const Vehicle *v);
 void MobileSelectStation(StationID station);
 void MobileSelectTown(TownID town);
+bool MobileClickTile(TileIndex tile);
 void MobileClearSelection();
 void MobileEmptyMapPressed();
 void MobileCancelEmptyMapTap();

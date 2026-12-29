@@ -2473,7 +2473,10 @@ static bool CheckClickOnLandscape(const Viewport &vp, int x, int y)
 {
 	Point pt = TranslateXYToTileCoord(vp, x, y);
 
-	if (pt.x != -1) return ClickTile(TileVirtXY(pt.x, pt.y));
+	if (pt.x != -1) {
+		if (MobileClickTile(TileVirtXY(pt.x, pt.y))) return true; // mobile-ui fork: a house selects its town
+		return ClickTile(TileVirtXY(pt.x, pt.y));
+	}
 	return true;
 }
 
