@@ -17,6 +17,8 @@
  *   for a moment acts on the press as without the mobile interface, so what follows a
  *   press still works: drag a wagon in a depot or an order to move it, drag a slider.
  *   Scrollbars, edit boxes, the resize box and the small map act on the press at once.
+ *   A map view inside a window (vehicle, station, town...) is no exception: lifting the finger
+ *   acts on it, moving drags the window rather than the map view.
  * - A window let go with the finger at the left or right edge of the screen closes. It is
  *   drawn darker while it would.
  *
@@ -200,8 +202,9 @@ struct PendingMapPress {
 static std::optional<PendingMapPress> _pending_map_press; ///< The map press held back, if any.
 
 /**
- * A left press on a map view. In the mobile interface, when one finger drags the map, hold it
- * back until the finger lifts or moves.
+ * A left press on a map view. In the mobile interface, hold it back until the finger lifts or
+ * moves: on the main map when one finger drags the map, and always on a map view inside a window
+ * (vehicle, station, town...), where moving drags the window as from anywhere else in it.
  * @param w The window with the map view.
  * @param x Horizontal position of the press on the screen.
  * @param y Vertical position of the press on the screen.
@@ -209,7 +212,8 @@ static std::optional<PendingMapPress> _pending_map_press; ///< The map press hel
  */
 bool MobileDeferViewportClick(const Window *w, int x, int y)
 {
-	if (!_settings_client.gui.mobile_ui || _settings_client.gui.scroll_mode != ViewportScrollMode::MapLMB || w->flags.Test(WindowFlag::DisableVpScroll)) return false;
+	if (!_settings_client.gui.mobile_ui) return false;
+	if (!IsFingerWindow(w) && (_settings_client.gui.scroll_mode != ViewportScrollMode::MapLMB || w->flags.Test(WindowFlag::DisableVpScroll))) return false;
 	_pending_map_press = PendingMapPress{w->window_class, w->window_number, {x, y}};
 	return true;
 }
@@ -225,6 +229,21 @@ void MobileCancelPendingClick()
 static bool IsPlacingObject()
 {
 	return (_thd.place_mode & HT_DRAG_MASK) != HT_NONE || (_thd.place_mode & HT_VEHICLE);
+}
+
+/**
+ * Drag a window, as from its title bar, from where the finger landed so the window moves the whole
+ * way the finger did. That focuses the window, which closes an open dropdown.
+ * @param w The window.
+ * @param start Screen position where the finger landed.
+ */
+static void DragWindowFrom(Window *w, Point start)
+{
+	if (!w->window_desc.flags.Test(WindowDefaultFlag::NoFocus)) SetFocusedWindow(w);
+	Point cursor = _cursor.pos;
+	_cursor.pos = start;
+	StartWindowDrag(w);
+	_cursor.pos = cursor;
 }
 
 /**
@@ -273,6 +292,12 @@ static EventState HandlePendingMapPress()
 	if (IsPlacingObject()) {
 		/* Start the tool's drag where the finger landed; it follows the finger from now on. */
 		ActOnMapPress(*vp, press.pos);
+		return EventState::Handled;
+	}
+
+	if (IsFingerWindow(w)) {
+		/* A map view inside a window: drag the window. */
+		DragWindowFrom(w, press.pos);
 		return EventState::Handled;
 	}
 
@@ -351,15 +376,10 @@ EventState MobileHandlePendingClick()
 
 	if (std::abs(dy) > std::abs(dx) && StartFingerScroll(click)) return EventState::Handled;
 
-	/* Drag the window, as from its title bar. That focuses the window, which closes an open dropdown. */
+	/* Drag the window, as from its title bar. */
 	Point start = click.start;
 	_pending_click.reset();
-	if (!w->window_desc.flags.Test(WindowDefaultFlag::NoFocus)) SetFocusedWindow(w);
-	/* Start from where the finger landed, so the window moves the whole way the finger did. */
-	Point cursor = _cursor.pos;
-	_cursor.pos = start;
-	StartWindowDrag(w);
-	_cursor.pos = cursor;
+	DragWindowFrom(w, start);
 	return EventState::Handled;
 }
 

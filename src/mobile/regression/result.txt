@@ -222,6 +222,10 @@ town 0: catchment_shown=false money=10502 rating=447 statue=true exclusivity=255
 station.catchment: done
 station 0: owner=0 catchment_shown=true airport=false airport_closed=false vehicle_list_windows=0
 station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
+-- Windows: a drag from the map view of the vehicle window (widget 1) moves the window
+vehicle: left=0 top=22 width=252 height=130
+vehicle: left=100 top=72 width=252 height=130
+view: x=-4248 y=3196 zoom=2 centre_tile=44,21 selection=vehicle 1 tool=off
 -- Touch errors: finger not down, tile outside the map, unknown window
 Finger 3 is not down.
 Give a tile as 'tile <x> <y>' inside the map.

@@ -178,6 +178,15 @@ mobile_action select
 mobile_action state station 0
 mobile_touch reset
 mobile_action state station 0
+echo "-- Windows: a drag from the map view of the vehicle window (widget 1) moves the window"
+mobile_touch reset
+mobile_action select 1
+mobile_touch tap widget selection 3
+mobile_touch window vehicle
+mobile_touch drag widget vehicle 1 by 100 50
+mobile_touch window vehicle
+mobile_touch state
+mobile_touch reset
 echo "-- Touch errors: finger not down, tile outside the map, unknown window"
 mobile_touch up 3
 mobile_touch tap tile 9999 0
