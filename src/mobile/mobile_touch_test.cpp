@@ -24,8 +24,8 @@ TEST_CASE("MobilePinchTracker - one finger never zooms")
 	CHECK(pinch.FingerMotion(1, 500, 500) == 0);
 }
 
-/** Test MobilePinchTracker: spreading zooms in, pinching zooms out. */
-TEST_CASE("MobilePinchTracker - spreading zooms in, pinching zooms out")
+/** Test MobilePinchTracker: spreading zooms in and pinching zooms out. */
+TEST_CASE("MobilePinchTracker - spreading zooms in and pinching zooms out")
 {
 	MobilePinchTracker pinch;
 	pinch.FingerDown(1, 100, 100);
@@ -48,8 +48,8 @@ TEST_CASE("MobilePinchTracker - a large spread gives several steps at once")
 	CHECK(pinch.FingerMotion(2, 150, 0) == 2); // 150 px >= 100 * 1.1875 * 1.1875 = 141.02
 }
 
-/** Test MobilePinchTracker: midpoint, lifting a finger, and a third finger. */
-TEST_CASE("MobilePinchTracker - midpoint, lifting a finger, and a third finger")
+/** Test MobilePinchTracker: the midpoint when a finger lifts or a third one lands. */
+TEST_CASE("MobilePinchTracker - the midpoint when a finger lifts or a third one lands")
 {
 	MobilePinchTracker pinch;
 	pinch.FingerDown(1, 100, 100);

@@ -59,6 +59,9 @@ static void RedirectOutputToLog()
  * kept. They must differ: OpenTTD never scans HOME itself for game data.
  * The files folder can be reached over USB with `adb` at
  * /sdcard/Android/data/PACKAGE/files, where PACKAGE is the app's package name.
+ * @param argc Number of arguments.
+ * @param argv Arguments.
+ * @return Never returns: it ends the process with OpenTTD's exit code.
  */
 extern "C" int SDL_main(int argc, char *argv[]) // Exported: SDL_main.h declares it with default visibility.
 {
