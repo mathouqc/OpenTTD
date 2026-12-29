@@ -13,6 +13,7 @@
 #include "core/enum_type.hpp"
 #include "stringfilter_type.h"
 #include "window_type.h"
+#include "mobile/mobile_window.h" // mobile-ui fork
 #include "gfx_func.h"
 #include "gfx_type.h"
 #include "palette_func.h"
@@ -47,7 +48,7 @@ public:
 	 * The height of this item.
 	 * @return The height.
 	 */
-	virtual uint Height() const { return 0; }
+	virtual uint Height() const { return this->Selectable() ? MobileDropDownItemHeight() : 0; } // mobile-ui fork: finger-sized items
 
 	/**
 	 * The width of this item.

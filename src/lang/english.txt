@@ -6079,7 +6079,7 @@ STR_CONFIG_SETTING_MOBILE_UI_HELPTEXT                           :Use the simplif
 STR_CONFIG_SETTING_TEXT_SCALE                                   :Text size: {STRING2}
 STR_CONFIG_SETTING_TEXT_SCALE_HELPTEXT                          :Size of the text, in percent of what the interface size gives it. Use it to keep text readable with a smaller interface, for example with graphics packs that have large icons. Has no effect with the traditional sprite font
 STR_CONFIG_SETTING_MIN_BUTTON_SIZE                              :Smallest button size (mobile interface): {STRING2}
-STR_CONFIG_SETTING_MIN_BUTTON_SIZE_HELPTEXT                     :Makes small buttons in windows at least this large, so a finger can hit them. The size grows with the interface size. Only with the mobile interface on
+STR_CONFIG_SETTING_MIN_BUTTON_SIZE_HELPTEXT                     :Makes small buttons in windows, and the items of dropdown lists, at least this large, so a finger can hit them. The size grows with the interface size. Only with the mobile interface on
 STR_CONFIG_SETTING_MIN_BUTTON_SIZE_VALUE                        :{NUM}
 STR_CONFIG_SETTING_MIN_BUTTON_SIZE_ZERO                         :Original sizes
 

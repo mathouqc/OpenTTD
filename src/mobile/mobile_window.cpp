@@ -9,7 +9,8 @@
  * @file mobile_window.cpp Windows made for fingers in the mobile-ui fork.
  *
  * With the mobile interface on, in windows that have a title bar:
- * - Buttons are at least as wide and tall as the smallest button size setting, so a finger hits them.
+ * - Buttons are at least as wide and tall as the smallest button size setting, so a finger hits them;
+ *   dropdown list items are at least that tall.
  * - A press on a button acts when the finger lifts, not when it lands. Moving the finger
  *   first drags the window instead, from anywhere on it, as from its title bar. Moving
  *   it up or down over a list that scrolls scrolls the list. Holding the finger still
@@ -74,6 +75,17 @@ static bool IsFingerWindow(const Window *w)
 	if (!_settings_client.gui.mobile_ui) return false;
 	if (w->window_class == WindowClass::OnScreenKeyboard) return false;
 	return HasWidgetOfType(w, WWT_CAPTION);
+}
+
+/**
+ * Smallest height of a dropdown list item, so a finger can pick it: the smallest button size.
+ * Each item type takes the larger of its own height and this one; dividers are not made taller.
+ * @return The height, or 0 to keep the original heights.
+ */
+uint MobileDropDownItemHeight()
+{
+	if (!_settings_client.gui.mobile_ui || _settings_client.gui.min_button_size == 0) return 0;
+	return ScaleGUITrad(_settings_client.gui.min_button_size);
 }
 
 /**

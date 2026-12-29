@@ -17,6 +17,7 @@ enum WidgetType : uint8_t;
 struct Window;
 
 void MobileEnlargeButton(const Window *w, WidgetType type, Dimension &size);
+uint MobileDropDownItemHeight();
 
 bool MobileDeferWindowClick(Window *w, int x, int y, int click_count);
 bool MobileDeferViewportClick(const Window *w, int x, int y);
