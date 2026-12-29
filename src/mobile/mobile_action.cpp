@@ -114,12 +114,22 @@ static const Order *GetCurrentStationOrder(const Vehicle *v)
 
 /* Vehicle start/stop: vehicle_gui.cpp, VehicleViewWindow::OnClick, WID_VV_START_STOP. */
 
+/**
+ * Icon of the "Start/stop" action.
+ * @param target Target.
+ * @return The icon.
+ */
 static SpriteID StartStopIcon(const MobileActionTarget &target)
 {
 	const Vehicle *v = Vehicle::GetIfValid(target.vehicle);
 	return (v != nullptr && v->vehstatus.Test(VehState::Stopped)) ? SPR_FLAG_VEH_STOPPED : SPR_FLAG_VEH_RUNNING;
 }
 
+/**
+ * Do the "Start/stop" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool StartStopExecute(const MobileActionTarget &target)
 {
 	/* Same command as StartStopVehicle(v, false), posted here to get its result. */
@@ -130,25 +140,43 @@ static bool StartStopExecute(const MobileActionTarget &target)
 
 /* Send to depot: vehicle_gui.cpp, VehicleViewWindow::OnClick, WID_VV_GOTO_DEPOT; Ctrl for service only. */
 
+/**
+ * Icon of the "Go to depot" and "Service at depot" actions.
+ * @param target Target.
+ * @return The icon.
+ */
 static SpriteID DepotIcon(const MobileActionTarget &target)
 {
 	return IconByVehicleType(target, {SPR_SEND_TRAIN_TODEPOT, SPR_SEND_ROADVEH_TODEPOT, SPR_SEND_SHIP_TODEPOT, SPR_SEND_AIRCRAFT_TODEPOT});
 }
 
-/* The original lowers the button while the vehicle is heading for a depot to stop there; a click then cancels. */
+/**
+ * The original lowers the button while the vehicle is heading for a depot to stop there; a click then cancels.
+ * @param target Target.
+ * @return Whether it is on.
+ */
 static bool GoToDepotActive(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
 	return v != nullptr && v->current_order.IsType(OT_GOTO_DEPOT) && v->current_order.GetDepotActionType().Test(OrderDepotActionFlag::Halt);
 }
 
-/* Heading for a depot for service only; a click then cancels (Vehicle::SendToDepot). */
+/**
+ * Heading for a depot for service only; a click then cancels (Vehicle::SendToDepot).
+ * @param target Target.
+ * @return Whether it is on.
+ */
 static bool ServiceAtDepotActive(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
 	return v != nullptr && v->current_order.IsType(OT_GOTO_DEPOT) && !v->current_order.GetDepotActionType().Test(OrderDepotActionFlag::Halt);
 }
 
+/**
+ * Do the "Go to depot" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool GoToDepotExecute(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
@@ -156,6 +184,11 @@ static bool GoToDepotExecute(const MobileActionTarget &target)
 	return Command<Commands::SendVehicleToDepot>::Post(GetCmdSendToDepotMsg(v), v->index, DepotCommandFlags{}, {});
 }
 
+/**
+ * Do the "Service at depot" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool ServiceAtDepotExecute(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
@@ -165,11 +198,21 @@ static bool ServiceAtDepotExecute(const MobileActionTarget &target)
 
 /* Clone: vehicle_gui.cpp, VehicleViewWindow::OnClick, WID_VV_CLONE; Ctrl to share orders, without opening the new vehicle's window. */
 
+/**
+ * Icon of the "Clone" action.
+ * @param target Target.
+ * @return The icon.
+ */
 static SpriteID CloneIcon(const MobileActionTarget &target)
 {
 	return IconByVehicleType(target, {SPR_CLONE_TRAIN, SPR_CLONE_ROADVEH, SPR_CLONE_SHIP, SPR_CLONE_AIRCRAFT});
 }
 
+/**
+ * Do the "Clone" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool CloneExecute(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
@@ -177,6 +220,11 @@ static bool CloneExecute(const MobileActionTarget &target)
 	return Command<Commands::CloneVehicle>::Post(STR_ERROR_CAN_T_BUY_TRAIN + to_underlying(v->type), CcCloneVehicle, v->tile, v->index, false);
 }
 
+/**
+ * Do the "Clone with shared orders" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool CloneSharedExecute(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
@@ -186,11 +234,20 @@ static bool CloneSharedExecute(const MobileActionTarget &target)
 
 /* Turn around: vehicle_gui.cpp, VehicleViewWindow::OnClick, WID_VV_TURN_AROUND. */
 
+/**
+ * Icon of the "Turn around" action.
+ * @return The icon.
+ */
 static SpriteID TurnAroundIcon(const MobileActionTarget &)
 {
 	return SPR_FORCE_VEHICLE_TURN;
 }
 
+/**
+ * Whether the "Turn around" action can be used now.
+ * @param target Target.
+ * @return Whether it is available.
+ */
 static bool TurnAroundAvailable(const MobileActionTarget &target)
 {
 	if (!OwnVehicleOutsideDepotAvailable(target)) return false;
@@ -198,6 +255,11 @@ static bool TurnAroundAvailable(const MobileActionTarget &target)
 	return v->type == VehicleType::Train || v->type == VehicleType::Road;
 }
 
+/**
+ * Do the "Turn around" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool TurnAroundExecute(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
@@ -210,17 +272,31 @@ static bool TurnAroundExecute(const MobileActionTarget &target)
 
 /* Skip order: order_gui.cpp, OrdersWindow::OrderClick_Skip, without Ctrl. */
 
+/**
+ * Icon of the "Skip order" action.
+ * @return The icon.
+ */
 static SpriteID SkipOrderIcon(const MobileActionTarget &)
 {
 	return SPR_IMG_SKIP_TO_NEXT;
 }
 
+/**
+ * Whether the "Skip order" action can be used now.
+ * @param target Target.
+ * @return Whether it is available.
+ */
 static bool SkipOrderAvailable(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
 	return v != nullptr && v->GetNumOrders() > 1;
 }
 
+/**
+ * Do the "Skip order" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool SkipOrderExecute(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
@@ -236,18 +312,31 @@ static bool SkipOrderExecute(const MobileActionTarget &target)
  * orders, the action changes that next station order, not the place it is at.
  */
 
+/**
+ * Icon of the "Full load" action.
+ * @return The icon.
+ */
 static SpriteID FullLoadIcon(const MobileActionTarget &)
 {
 	return SPR_CARGO_GOODS; // No exact base-set icon exists; a custom one would not follow high-resolution graphics packs.
 }
 
+/**
+ * Whether the "Full load" action can be used now.
+ * @param target Target.
+ * @return Whether it is available.
+ */
 static bool FullLoadAvailable(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
 	return v != nullptr && GetCurrentStationOrder(v) != nullptr;
 }
 
-/* The order window lowers "Full load" while the order is set to full load any cargo. */
+/**
+ * The order window lowers "Full load" while the order is set to full load any cargo.
+ * @param target Target.
+ * @return Whether it is on.
+ */
 static bool FullLoadActive(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
@@ -255,6 +344,11 @@ static bool FullLoadActive(const MobileActionTarget &target)
 	return order != nullptr && order->GetLoadType() == OrderLoadType::FullLoadAny;
 }
 
+/**
+ * Do the "Full load" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool FullLoadExecute(const MobileActionTarget &target)
 {
 	const Vehicle *v = GetOwnVehicle(target);
@@ -278,13 +372,22 @@ static const Station *GetStation(const MobileActionTarget &target)
 
 /* Catchment: station_gui.cpp, StationViewWindow::OnClick, WID_SV_CATCHMENT; enabled when the station has any facility. */
 
+/**
+ * Whether the station "Coverage" action can be used now.
+ * @param target Target.
+ * @return Whether it is available.
+ */
 static bool CatchmentAvailable(const MobileActionTarget &target)
 {
 	const Station *st = GetStation(target);
 	return st != nullptr && st->facilities.Any();
 }
 
-/* The original lowers the button while this station's catchment is shown. */
+/**
+ * The original lowers the button while this station's catchment is shown.
+ * @param target Target.
+ * @return Whether it is on.
+ */
 static bool CatchmentActive(const MobileActionTarget &target)
 {
 	extern const Station *_viewport_highlight_station;
@@ -292,6 +395,11 @@ static bool CatchmentActive(const MobileActionTarget &target)
 	return st != nullptr && _viewport_highlight_station == st;
 }
 
+/**
+ * Do the station "Coverage" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool CatchmentExecute(const MobileActionTarget &target)
 {
 	const Station *st = GetStation(target);
@@ -338,39 +446,113 @@ static bool ShowStationVehicles(const MobileActionTarget &target, VehicleType ty
 	return true;
 }
 
+/**
+ * Icon of the station "Trains" list action.
+ * @return The icon.
+ */
 static SpriteID StationTrainsIcon(const MobileActionTarget &) { return SPR_IMG_TRAINLIST; }
+/**
+ * Icon of the station "Road vehicles" list action.
+ * @return The icon.
+ */
 static SpriteID StationRoadVehiclesIcon(const MobileActionTarget &) { return SPR_IMG_TRUCKLIST; }
+/**
+ * Icon of the station "Ships" list action.
+ * @return The icon.
+ */
 static SpriteID StationShipsIcon(const MobileActionTarget &) { return SPR_IMG_SHIPLIST; }
+/**
+ * Icon of the station "Aircraft" list action.
+ * @return The icon.
+ */
 static SpriteID StationAircraftIcon(const MobileActionTarget &) { return SPR_IMG_AIRPLANESLIST; }
+/**
+ * Whether the station "Trains" list button is shown: the station has a stop for that vehicle type.
+ * @param target Target.
+ * @return Whether it is shown.
+ */
 static bool StationTrainsShown(const MobileActionTarget &target) { return StationServesType(target, VehicleType::Train); }
+/**
+ * Whether the station "Road vehicles" list button is shown: the station has a stop for that vehicle type.
+ * @param target Target.
+ * @return Whether it is shown.
+ */
 static bool StationRoadVehiclesShown(const MobileActionTarget &target) { return StationServesType(target, VehicleType::Road); }
+/**
+ * Whether the station "Ships" list button is shown: the station has a stop for that vehicle type.
+ * @param target Target.
+ * @return Whether it is shown.
+ */
 static bool StationShipsShown(const MobileActionTarget &target) { return StationServesType(target, VehicleType::Ship); }
+/**
+ * Whether the station "Aircraft" list button is shown: the station has a stop for that vehicle type.
+ * @param target Target.
+ * @return Whether it is shown.
+ */
 static bool StationAircraftShown(const MobileActionTarget &target) { return StationServesType(target, VehicleType::Aircraft); }
+/**
+ * Do the station "Trains" list action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool StationTrainsExecute(const MobileActionTarget &target) { return ShowStationVehicles(target, VehicleType::Train); }
+/**
+ * Do the station "Road vehicles" list action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool StationRoadVehiclesExecute(const MobileActionTarget &target) { return ShowStationVehicles(target, VehicleType::Road); }
+/**
+ * Do the station "Ships" list action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool StationShipsExecute(const MobileActionTarget &target) { return ShowStationVehicles(target, VehicleType::Ship); }
+/**
+ * Do the station "Aircraft" list action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool StationAircraftExecute(const MobileActionTarget &target) { return ShowStationVehicles(target, VehicleType::Aircraft); }
 
 /* Close airport: station_gui.cpp, StationViewWindow::OnClick, WID_SV_CLOSE_AIRPORT; only the owner may use it. */
 
+/**
+ * Icon of the "Close airport" action.
+ * @return The icon.
+ */
 static SpriteID CloseAirportIcon(const MobileActionTarget &)
 {
 	return SPR_IMG_AIRPORT;
 }
 
+/**
+ * Whether the "Close airport" action can be used now.
+ * @param target Target.
+ * @return Whether it is available.
+ */
 static bool CloseAirportAvailable(const MobileActionTarget &target)
 {
 	const Station *st = GetStation(target);
 	return st != nullptr && st->owner == _local_company;
 }
 
-/* The original lowers the button while the airport is closed. */
+/**
+ * The original lowers the button while the airport is closed.
+ * @param target Target.
+ * @return Whether it is on.
+ */
 static bool CloseAirportActive(const MobileActionTarget &target)
 {
 	const Station *st = GetStation(target);
 	return st != nullptr && st->facilities.Test(StationFacility::Airport) && st->airport.blocks.Test(AirportBlock::AirportClosed);
 }
 
+/**
+ * Do the "Close airport" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool CloseAirportExecute(const MobileActionTarget &target)
 {
 	const Station *st = GetStation(target);
@@ -396,12 +578,21 @@ static const Town *GetTown(const MobileActionTarget &target)
 
 /* Catchment: town_gui.cpp, TownViewWindow::OnClick, WID_TV_CATCHMENT; always enabled. */
 
+/**
+ * Whether the town "Coverage" action can be used now.
+ * @param target Target.
+ * @return Whether it is available.
+ */
 static bool TownCatchmentAvailable(const MobileActionTarget &target)
 {
 	return GetTown(target) != nullptr;
 }
 
-/* The original lowers the button while this town's catchment is shown. */
+/**
+ * The original lowers the button while this town's catchment is shown.
+ * @param target Target.
+ * @return Whether it is on.
+ */
 static bool TownCatchmentActive(const MobileActionTarget &target)
 {
 	extern const Town *_viewport_highlight_town;
@@ -409,6 +600,11 @@ static bool TownCatchmentActive(const MobileActionTarget &target)
 	return t != nullptr && _viewport_highlight_town == t;
 }
 
+/**
+ * Do the town "Coverage" action.
+ * @param target Target.
+ * @return Whether it succeeded.
+ */
 static bool TownCatchmentExecute(const MobileActionTarget &target)
 {
 	const Town *t = GetTown(target);
@@ -455,35 +651,71 @@ static Money TownActionCost(TownAction action)
 /** Functions for one town action, so the action table can point at them. */
 template <TownAction Action>
 struct TownActionFuncs {
+	/**
+	 * Whether the action can be used now.
+	 * @param target Target.
+	 * @return Whether it is available.
+	 */
 	static bool Available(const MobileActionTarget &target) { return TownActionAvailable(target, Action); }
+
+	/**
+	 * Do the action.
+	 * @param target Target.
+	 * @return Whether it succeeded.
+	 */
 	static bool Execute(const MobileActionTarget &target) { return TownActionExecute(target, Action); }
+
+	/**
+	 * Cost of the action.
+	 * @return The cost.
+	 */
 	static Money Cost(const MobileActionTarget &) { return TownActionCost(Action); }
 };
 
 /* Loan: company_gui.cpp, CompanyFinancesWindow::OnClick, WID_CF_INCREASE_LOAN and WID_CF_REPAY_LOAN with Ctrl. */
 
+/**
+ * Icon of the loan actions.
+ * @return The icon.
+ */
 static SpriteID FinanceIcon(const MobileActionTarget &)
 {
 	return SPR_IMG_COMPANY_FINANCE;
 }
 
+/**
+ * Whether the "Borrow maximum" action can be used now.
+ * @return Whether it is available.
+ */
 static bool BorrowMaxAvailable(const MobileActionTarget &)
 {
 	const Company *c = GetOwnCompany();
 	return c != nullptr && c->current_loan < c->GetMaxLoan();
 }
 
+/**
+ * Do the "Borrow maximum" action.
+ * @return Whether it succeeded.
+ */
 static bool BorrowMaxExecute(const MobileActionTarget &)
 {
 	return Command<Commands::IncreaseLoan>::Post(STR_ERROR_CAN_T_BORROW_ANY_MORE_MONEY, LoanCommand::Max, 0);
 }
 
+/**
+ * Whether the "Repay maximum" action can be used now.
+ * @return Whether it is available.
+ */
 static bool RepayMaxAvailable(const MobileActionTarget &)
 {
 	const Company *c = GetOwnCompany();
 	return c != nullptr && c->current_loan != 0;
 }
 
+/**
+ * Do the "Repay maximum" action.
+ * @return Whether it succeeded.
+ */
 static bool RepayMaxExecute(const MobileActionTarget &)
 {
 	return Command<Commands::DecreaseLoan>::Post(STR_ERROR_CAN_T_REPAY_LOAN, LoanCommand::Max, 0);

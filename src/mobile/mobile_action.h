@@ -59,6 +59,11 @@ struct MobileActionTarget {
 	 */
 	static MobileActionTarget Town(TownID town) { return {.type = MobileActionTargetType::Town, .town = town}; }
 
+	/**
+	 * Whether two targets are the same.
+	 * @param other The other target.
+	 * @return Whether they are.
+	 */
 	bool operator==(const MobileActionTarget &other) const = default;
 };
 

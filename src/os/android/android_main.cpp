@@ -58,9 +58,9 @@ static void RedirectOutputToLog()
  * folder itself is HOME, under which the config, saves and screenshots are
  * kept. They must differ: OpenTTD never scans HOME itself for game data.
  * The files folder can be reached over USB with `adb` at
- * /sdcard/Android/data/<package>/files.
+ * /sdcard/Android/data/PACKAGE/files, where PACKAGE is the app's package name.
  */
-extern "C" __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
+extern "C" int SDL_main(int argc, char *argv[]) // Exported: SDL_main.h declares it with default visibility.
 {
 	RedirectOutputToLog();
 

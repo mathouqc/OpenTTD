@@ -22,6 +22,7 @@
 
 #include "../safeguards.h"
 
+/** Test MobileAction: list is complete and in ID order. */
 TEST_CASE("MobileAction - list is complete and in ID order")
 {
 	auto actions = GetMobileActions();
@@ -32,6 +33,7 @@ TEST_CASE("MobileAction - list is complete and in ID order")
 	}
 }
 
+/** Test MobileAction: every action is complete. */
 TEST_CASE("MobileAction - every action is complete")
 {
 	for (const MobileAction &action : GetMobileActions()) {
@@ -43,6 +45,7 @@ TEST_CASE("MobileAction - every action is complete")
 	}
 }
 
+/** Test MobileAction: names are unique and found. */
 TEST_CASE("MobileAction - names are unique and found")
 {
 	std::set<std::string_view> names;
@@ -55,6 +58,7 @@ TEST_CASE("MobileAction - names are unique and found")
 	CHECK(FindMobileAction("") == nullptr);
 }
 
+/** Test MobileAction: nothing is available outside a game. */
 TEST_CASE("MobileAction - nothing is available outside a game")
 {
 	/* No company, vehicles, stations or towns exist, so no action may be offered or run. */
@@ -74,6 +78,7 @@ TEST_CASE("MobileAction - nothing is available outside a game")
 	}
 }
 
+/** Test MobileAction: targets of the wrong type are refused. */
 TEST_CASE("MobileAction - targets of the wrong type are refused")
 {
 	for (const MobileAction &action : GetMobileActions()) {

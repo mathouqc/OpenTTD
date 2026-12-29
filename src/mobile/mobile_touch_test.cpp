@@ -15,6 +15,7 @@
 
 #include "../safeguards.h"
 
+/** Test MobilePinchTracker: one finger never zooms. */
 TEST_CASE("MobilePinchTracker - one finger never zooms")
 {
 	MobilePinchTracker pinch;
@@ -23,6 +24,7 @@ TEST_CASE("MobilePinchTracker - one finger never zooms")
 	CHECK(pinch.FingerMotion(1, 500, 500) == 0);
 }
 
+/** Test MobilePinchTracker: spreading zooms in, pinching zooms out. */
 TEST_CASE("MobilePinchTracker - spreading zooms in, pinching zooms out")
 {
 	MobilePinchTracker pinch;
@@ -37,6 +39,7 @@ TEST_CASE("MobilePinchTracker - spreading zooms in, pinching zooms out")
 	CHECK(pinch.FingerMotion(2, 195, 100) == -1); // 95 px: one step out
 }
 
+/** Test MobilePinchTracker: a large spread gives several steps at once. */
 TEST_CASE("MobilePinchTracker - a large spread gives several steps at once")
 {
 	MobilePinchTracker pinch;
@@ -45,6 +48,7 @@ TEST_CASE("MobilePinchTracker - a large spread gives several steps at once")
 	CHECK(pinch.FingerMotion(2, 150, 0) == 2); // 150 px >= 100 * 1.1875 * 1.1875 = 141.02
 }
 
+/** Test MobilePinchTracker: midpoint, lifting a finger, and a third finger. */
 TEST_CASE("MobilePinchTracker - midpoint, lifting a finger, and a third finger")
 {
 	MobilePinchTracker pinch;
@@ -67,6 +71,7 @@ TEST_CASE("MobilePinchTracker - midpoint, lifting a finger, and a third finger")
 	CHECK_FALSE(pinch.IsPinching());
 }
 
+/** Test MobilePinchTracker: fingers landing on the same spot. */
 TEST_CASE("MobilePinchTracker - fingers landing on the same spot")
 {
 	MobilePinchTracker pinch;
@@ -76,6 +81,7 @@ TEST_CASE("MobilePinchTracker - fingers landing on the same spot")
 	CHECK(pinch.FingerMotion(2, 112, 100) == 1); // 12 px: one step in
 }
 
+/** Test MobilePinchTracker: lifting the first finger keeps the second. */
 TEST_CASE("MobilePinchTracker - lifting the first finger keeps the second")
 {
 	MobilePinchTracker pinch;

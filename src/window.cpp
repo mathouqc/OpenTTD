@@ -613,7 +613,6 @@ void Window::HandleButtonClick(WidgetID widget)
 	SndClickBeep();
 }
 
-void StartWindowDrag(Window *w); // mobile-ui fork: not static, a finger drags a window from anywhere
 static void StartWindowSizing(Window *w, bool to_left);
 
 /**

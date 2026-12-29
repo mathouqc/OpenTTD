@@ -28,7 +28,8 @@ endif()
 set(WORK "${CMAKE_CURRENT_BINARY_DIR}/mobile_actions")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/scripts")
-file(WRITE "${WORK}/mobile_actions.cfg" "[misc]\nlanguage = english.lng\n[gui]\nautosave = off\n")
+# No dates in the log: the dedicated server build shows them by default.
+file(WRITE "${WORK}/mobile_actions.cfg" "[misc]\nlanguage = english.lng\n[gui]\nautosave = off\nshow_date_in_logs = false\n")
 configure_file("${TEST_DIR}/game_start.scr" "${WORK}/scripts/game_start.scr" COPYONLY)
 
 # The console log is written to the working folder.

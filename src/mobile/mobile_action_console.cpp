@@ -6,8 +6,8 @@
  */
 
 /**
- * @file mobile_action_console.cpp Console command of the mobile-ui fork, to list and
- * run actions without their buttons, for tests and debugging.
+ * @file mobile_action_console.cpp Console command of the mobile-ui fork, to list and run actions.
+ * Runs actions without their buttons, for tests and debugging.
  */
 
 #include "../stdafx.h"
@@ -36,7 +36,7 @@
 
 /**
  * Parse the target of a subcommand.
- * @param argv Arguments after the subcommand: nothing for the company, a vehicle ID, or 'station <id>' or 'town <id>'.
+ * @param argv Arguments after the subcommand: nothing for the company, a vehicle ID, or 'station ID' or 'town ID'.
  * @return The target, or std::nullopt after printing an error.
  */
 static std::optional<MobileActionTarget> ParseTarget(std::span<std::string_view> argv)
@@ -54,13 +54,13 @@ static std::optional<MobileActionTarget> ParseTarget(std::span<std::string_view>
 				IConsolePrint(CC_ERROR, "'{}' is not a station ID.", argv[1]);
 				return std::nullopt;
 			}
-			return MobileActionTarget::Station(static_cast<StationID>(*id));
+			return MobileActionTarget::Station(StationID{static_cast<StationID::BaseType>(*id)});
 		}
 		if (!id.has_value() || !Town::IsValidID(*id)) {
 			IConsolePrint(CC_ERROR, "'{}' is not a town ID.", argv[1]);
 			return std::nullopt;
 		}
-		return MobileActionTarget::Town(static_cast<TownID>(*id));
+		return MobileActionTarget::Town(TownID{static_cast<TownID::BaseType>(*id)});
 	}
 
 	if (argv.size() > 1) {
@@ -87,7 +87,10 @@ static int CountVehicleListWindows()
 	return count;
 }
 
-/** Print the state that actions change, so tests can compare it before and after. */
+/**
+ * Print the state that actions change, so tests can compare it before and after.
+ * @param target The target whose state to print.
+ */
 static void PrintState(const MobileActionTarget &target)
 {
 	if (target.type == MobileActionTargetType::Company) {
@@ -157,7 +160,7 @@ static bool ConMobileAction(std::span<std::string_view> argv)
 		}
 		/* As the "change company" cheat does, cheat_gui.cpp ClickChangeCompanyCheat, which also marks the cheat as used. */
 		_cheats.switch_company.been_used = true;
-		SetLocalCompany(static_cast<CompanyID>(*id));
+		SetLocalCompany(CompanyID{static_cast<CompanyID::BaseType>(*id)});
 		return true;
 	}
 

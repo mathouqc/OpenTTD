@@ -6,8 +6,8 @@
  */
 
 /**
- * @file mobile_touch_console.cpp Console command of the mobile-ui fork that plays fake fingers,
- * so tests and preview screenshots can check touch handling without a touch screen.
+ * @file mobile_touch_console.cpp Console command of the mobile-ui fork that plays fake fingers.
+ * Tests and preview screenshots use it to check touch handling without a touch screen.
  *
  * The fingers go the way SDL delivers a touch screen on Android: every finger is sent to
  * #MobileHandleTouch, and the first finger on the screen also moves the mouse and holds its left
@@ -31,6 +31,7 @@
 #include "../road_map.h"
 #include "../station_map.h"
 #include "../tile_map.h"
+#include "../tilehighlight_func.h"
 #include "../tilehighlight_type.h"
 #include "../toolbar_gui.h"
 #include "../viewport_func.h"
@@ -44,7 +45,6 @@
 
 #include "../safeguards.h"
 
-extern TileHighlightData _thd;
 
 /** Windows the tests look at, by the name the command takes. */
 static const std::map<std::string_view, WindowClass> _window_classes = {
@@ -97,8 +97,8 @@ static Point TileOnScreen(TileIndex tile)
 }
 
 /**
- * Parse a position on the screen: '<x> <y>' in pixels, 'tile <x> <y>' for the middle of a tile
- * in the main view, 'widget <window> <widget>' for the middle of a widget, or 'by <dx> <dy>'
+ * Parse a position on the screen: 'X Y' in pixels, 'tile X Y' for the middle of a tile
+ * in the main view, 'widget WINDOW WIDGET' for the middle of a widget, or 'by DX DY'
  * relative to a finger.
  * @param argv The arguments; the position's are removed from the front.
  * @param from Where the finger is, for a relative position; std::nullopt if it is not down.
@@ -161,14 +161,20 @@ static std::optional<Point> ParsePosition(std::span<std::string_view> &argv, std
 	return Point{*x, *y};
 }
 
-/** Move the mouse, as a mouse motion event of the video driver does. */
+/**
+ * Move the mouse, as a mouse motion event of the video driver does.
+ * @param pt New position of the mouse on the screen.
+ */
 static void MouseMotion(Point pt)
 {
 	_cursor.UpdateCursorPosition(pt.x, pt.y);
 	HandleMouseEvents();
 }
 
-/** Press or release the left mouse button, as the video driver does. */
+/**
+ * Press or release the left mouse button, as the video driver does.
+ * @param down Whether the button is pressed.
+ */
 static void MouseButton(bool down)
 {
 	_left_button_down = down;
@@ -176,7 +182,11 @@ static void MouseButton(bool down)
 	HandleMouseEvents();
 }
 
-/** Put a finger down. */
+/**
+ * Put a finger down.
+ * @param finger Number of the finger.
+ * @param pt Where it lands on the screen.
+ */
 static void FingerDown(int finger, Point pt)
 {
 	_fingers[finger] = pt;
@@ -189,7 +199,11 @@ static void FingerDown(int finger, Point pt)
 	MobileHandleTouch(MobileTouchEvent::Down, finger, pt.x, pt.y, static_cast<int>(_fingers.size()));
 }
 
-/** Move a finger in a few steps, as a real finger sends several motion events. */
+/**
+ * Move a finger in a few steps, as a real finger sends several motion events.
+ * @param finger Number of the finger, which is down.
+ * @param to Where it moves to on the screen.
+ */
 static void FingerMove(int finger, Point to)
 {
 	static constexpr int STEPS = 4;
@@ -202,7 +216,10 @@ static void FingerMove(int finger, Point to)
 	}
 }
 
-/** Lift a finger. */
+/**
+ * Lift a finger.
+ * @param finger Number of the finger, which is down.
+ */
 static void FingerUp(int finger)
 {
 	Point pt = _fingers[finger];
@@ -278,6 +295,11 @@ static std::optional<int> ParseFinger(std::string_view arg)
 	return finger;
 }
 
+/**
+ * Console command 'mobile_touch'.
+ * @param argv Arguments.
+ * @return Whether the arguments were understood.
+ */
 static bool ConMobileTouch(std::span<std::string_view> argv)
 {
 	if (argv.size() < 2) {

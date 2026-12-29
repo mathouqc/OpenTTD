@@ -15,6 +15,7 @@
 
 #include "../safeguards.h"
 
+/** Test MobileFingerAtSide: only the left and right edges close. */
 TEST_CASE("MobileFingerAtSide - only the left and right edges close")
 {
 	CHECK(MobileFingerAtSide(0, 1000, 24));
@@ -26,6 +27,7 @@ TEST_CASE("MobileFingerAtSide - only the left and right edges close")
 	CHECK(MobileFingerAtSide(999, 1000, 24));
 }
 
+/** Test MobileFingerScrollPosition: the list follows the finger by whole rows. */
 TEST_CASE("MobileFingerScrollPosition - the list follows the finger by whole rows")
 {
 	CHECK(MobileFingerScrollPosition(10, 0, 20) == 10);

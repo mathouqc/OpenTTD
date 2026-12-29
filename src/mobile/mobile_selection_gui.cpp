@@ -233,6 +233,11 @@ struct MobileSelectionWindow : Window {
 	};
 	std::optional<PendingTap> pending_tap; ///< Press on empty map that may close the bar, if any.
 
+	/**
+	 * Open the bar for a target.
+	 * @param desc Window description.
+	 * @param target What is selected.
+	 */
 	MobileSelectionWindow(WindowDesc &desc, const MobileActionTarget &target) : Window(desc), target(target), actions(GetShownActions(target))
 	{
 		this->CreateNestedTree();
@@ -591,6 +596,7 @@ struct MobileSelectionWindow : Window {
 	}};
 };
 
+/** Widgets of the selection bar. */
 static constexpr std::initializer_list<NWidgetPart> _nested_mobile_selection_widgets = {
 	NWidget(NWID_VERTICAL),
 		NWidget(NWID_HORIZONTAL),
