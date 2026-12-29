@@ -172,6 +172,11 @@ mobile_action run town.catchment town 0
 mobile_action select
 mobile_action state town 0
 mobile_action select station 0
+mobile_action run station.catchment station 0
+mobile_action select station 1
+mobile_action state station 0
+mobile_action select
+mobile_action select station 0
 mobile_touch tap widget selection 3
 mobile_action run station.catchment station 0
 mobile_action select

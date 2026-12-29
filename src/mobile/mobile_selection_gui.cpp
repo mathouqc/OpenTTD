@@ -312,6 +312,7 @@ struct MobileSelectionWindow : Window {
 	void SetTarget(const MobileActionTarget &target)
 	{
 		this->MarkHighlightDirty();
+		if (!(this->target == target)) this->HideCatchment();
 		this->target = target;
 		this->MarkHighlightDirty();
 		this->pending_tap.reset();
