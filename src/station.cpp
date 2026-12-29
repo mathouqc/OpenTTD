@@ -27,6 +27,7 @@
 #include "core/random_func.hpp"
 #include "linkgraph/linkgraph.h"
 #include "linkgraph/linkgraphschedule.h"
+#include "mobile/mobile_selection_gui.h" // mobile-ui fork
 
 #include "table/strings.h"
 
@@ -144,6 +145,7 @@ Station::~Station()
 	}
 
 	CloseWindowById(WindowClass::StationView, index);
+	MobileStationDeleted(this); // mobile-ui fork: hide coverage shown without the window
 
 	/* Now delete all orders that go to the station */
 	RemoveOrderFromAllVehicles(OT_GOTO_STATION, this->index);

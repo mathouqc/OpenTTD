@@ -47,6 +47,7 @@ https://claude.ai/artifact/1YegBtveSisR5zaNtdX9gD
   - Houses (2026-12-29): tapping a house selects its town, not only its name sign. Hook: one line in `CheckClickOnLandscape` (`viewport.cpp`).
   - Airport test (2026-12-29): the setup game script also builds a city airport (the small one expires in 1959, before the test save starts), and the regression test closes and opens it.
   - Town coverage (2026-12-26): "Coverage" button first in the town bar, the town window's catchment toggle (`town.catchment`).
+  - Coverage safety (2026-12-29, from a security review): the map keeps a pointer to the station or town whose coverage it shows, and upstream clears it only when that station's or town's window closes. Coverage shown from the bar now hides when the bar closes (unless the original window is open), and when the station or town is deleted. Hooks: one line each in `Station::~Station` (`station.cpp`) and `Town::~Town` (`town_cmd.cpp`). The deletion path has no regression test: a demolished station is only deleted days later.
   - Phase 3 done.
 
 ## Text size (between Phase 3 steps, 2026-12-24)

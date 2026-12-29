@@ -214,6 +214,14 @@ build_toolbar: left=231 top=122 width=309 height=42
 view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=off
 -- Windows: letting go with the finger at the side of the screen closes the window
 build_toolbar: closed
+-- Coverage shown from the bar hides when the selection clears, unless the original window is open
+station.catchment: done
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
+town.catchment: done
+town 0: catchment_shown=false money=10502 rating=447 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
+station.catchment: done
+station 0: owner=0 catchment_shown=true airport=false airport_closed=false vehicle_list_windows=0
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
 -- Touch errors: finger not down, tile outside the map, unknown window
 Finger 3 is not down.
 Give a tile as 'tile <x> <y>' inside the map.

@@ -245,7 +245,26 @@ struct MobileSelectionWindow : Window {
 	void Close(int data = 0) override
 	{
 		this->MarkHighlightDirty();
+		this->HideCatchment();
 		this->Window::Close(data);
+	}
+
+	/**
+	 * Hide the coverage the bar's "Coverage" button showed, as the original window does when it
+	 * closes; the map keeps a pointer to the station or town, so it must not outlive the selection.
+	 * Left alone while the original window of the station or town is open, which then owns it.
+	 */
+	void HideCatchment() const
+	{
+		extern const Station *_viewport_highlight_station;
+		extern const Town *_viewport_highlight_town;
+		if (this->target.type == MobileActionTargetType::Station) {
+			const Station *st = Station::GetIfValid(this->target.station);
+			if (st != nullptr && _viewport_highlight_station == st && FindWindowById(WindowClass::StationView, st->index) == nullptr) SetViewportCatchmentStation(st, false);
+		} else if (this->target.type == MobileActionTargetType::Town) {
+			const Town *t = Town::GetIfValid(this->target.town);
+			if (t != nullptr && _viewport_highlight_town == t && FindWindowById(WindowClass::TownView, t->index) == nullptr) SetViewportCatchmentTown(t, false);
+		}
 	}
 
 	/** Redraw the map where the selected vehicle is, to draw or remove its highlight. */
@@ -649,6 +668,32 @@ bool MobileClickTile(TileIndex tile)
 	if (!_settings_client.gui.mobile_ui || !IsTileType(tile, TileType::House)) return false;
 	MobileSelectTown(GetTownIndex(tile));
 	return true;
+}
+
+/**
+ * A station is being deleted: hide its coverage, which the bar may have shown without its window,
+ * and clear the selection if it is selected.
+ * @param st The station, still valid.
+ */
+void MobileStationDeleted(const Station *st)
+{
+	extern const Station *_viewport_highlight_station;
+	if (_viewport_highlight_station == st) SetViewportCatchmentStation(st, false);
+	const MobileActionTarget *selection = GetMobileSelection();
+	if (selection != nullptr && selection->type == MobileActionTargetType::Station && selection->station == st->index) MobileClearSelection();
+}
+
+/**
+ * A town is being deleted: hide its coverage, which the bar may have shown without its window,
+ * and clear the selection if it is selected.
+ * @param t The town, still valid.
+ */
+void MobileTownDeleted(const Town *t)
+{
+	extern const Town *_viewport_highlight_town;
+	if (_viewport_highlight_town == t) SetViewportCatchmentTown(t, false);
+	const MobileActionTarget *selection = GetMobileSelection();
+	if (selection != nullptr && selection->type == MobileActionTargetType::Town && selection->town == t->index) MobileClearSelection();
 }
 
 /** The empty map was pressed: clear the selection when the press ends as a tap, but keep it when the map is dragged. */

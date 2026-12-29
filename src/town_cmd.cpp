@@ -67,6 +67,8 @@
 #include "timer/timer_game_economy.h"
 #include "timer/timer_game_tick.h"
 
+#include "mobile/mobile_selection_gui.h" // mobile-ui fork
+
 #include "table/strings.h"
 #include "table/town_land.h"
 
@@ -123,6 +125,7 @@ Town::~Town()
 	/* Delete town authority window
 	 * and remove from list of sorted towns */
 	CloseWindowById(WindowClass::TownView, this->index);
+	MobileTownDeleted(this); // mobile-ui fork: hide coverage shown without the window
 	CloseWindowById(WindowClass::TownCargoGraph, this->index);
 
 #ifdef WITH_ASSERT

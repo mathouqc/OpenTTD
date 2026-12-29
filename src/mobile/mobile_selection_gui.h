@@ -25,6 +25,8 @@ void MobileSelectStation(StationID station);
 void MobileSelectTown(TownID town);
 bool MobileClickTile(TileIndex tile);
 void MobileClearSelection();
+void MobileStationDeleted(const Station *st);
+void MobileTownDeleted(const Town *t);
 void MobileEmptyMapPressed();
 void MobileCancelEmptyMapTap();
 const MobileActionTarget *GetMobileSelection();

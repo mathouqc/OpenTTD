@@ -161,6 +161,23 @@ mobile_touch state
 echo "-- Windows: letting go with the finger at the side of the screen closes the window"
 mobile_touch drag widget build_toolbar 4 2 300
 mobile_touch window build_toolbar
+echo "-- Coverage shown from the bar hides when the selection clears, unless the original window is open"
+mobile_touch reset
+mobile_action select station 0
+mobile_action run station.catchment station 0
+mobile_action select
+mobile_action state station 0
+mobile_action select town 0
+mobile_action run town.catchment town 0
+mobile_action select
+mobile_action state town 0
+mobile_action select station 0
+mobile_touch tap widget selection 3
+mobile_action run station.catchment station 0
+mobile_action select
+mobile_action state station 0
+mobile_touch reset
+mobile_action state station 0
 echo "-- Touch errors: finger not down, tile outside the map, unknown window"
 mobile_touch up 3
 mobile_touch tap tile 9999 0
