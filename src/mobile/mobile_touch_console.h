@@ -1,0 +1,15 @@
+/*
+ * This file is part of OpenTTD.
+ * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
+ * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
+ */
+
+/** @file mobile_touch_console.h Console command that plays fake fingers, for tests. */
+
+#ifndef MOBILE_TOUCH_CONSOLE_H
+#define MOBILE_TOUCH_CONSOLE_H
+
+void RegisterMobileTouchConsoleCommands();
+
+#endif /* MOBILE_TOUCH_CONSOLE_H */

@@ -1,0 +1,237 @@
+Console log output started to 'mobile_actions.log'.
+1: Road Vehicle #1
+2: Road Vehicle #2
+-- Available actions: running bus, then bus stopped in the depot
++ vehicle.start_stop (Start/stop)
++ vehicle.go_to_depot (Go to depot)
++ vehicle.service_at_depot (Service at depot)
+- vehicle.clone (Clone)
+- vehicle.clone_shared (Clone with shared orders)
++ vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load)
++ vehicle.start_stop (Start/stop)
+- vehicle.go_to_depot (Go to depot)
+- vehicle.service_at_depot (Service at depot)
++ vehicle.clone (Clone)
++ vehicle.clone_shared (Clone with shared orders)
+- vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load)
+-- Start and stop
+vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=0 going_to_depot=false service_only=false shared_with=0
+vehicle.start_stop: done
+vehicle 1: owner=0 stopped=true orders=2 current_order=1 load_type=0 going_to_depot=false service_only=false shared_with=0
+vehicle.start_stop: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=0 going_to_depot=false service_only=false shared_with=0
+-- Full load on the current order, twice to toggle back
+vehicle.full_load: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=3 going_to_depot=false service_only=false shared_with=0
++ vehicle.start_stop (Start/stop)
++ vehicle.go_to_depot (Go to depot)
++ vehicle.service_at_depot (Service at depot)
+- vehicle.clone (Clone)
+- vehicle.clone_shared (Clone with shared orders)
++ vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load) [on]
+vehicle.full_load: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=1 load_type=0 going_to_depot=false service_only=false shared_with=0
+-- Skip order
+vehicle.skip_order: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=0
+-- Turn around
+vehicle.turn_around: done
+-- Send to depot, then for service only, then back to stopping there
+vehicle.go_to_depot: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=true service_only=false shared_with=0
++ vehicle.start_stop (Start/stop)
++ vehicle.go_to_depot (Go to depot) [on]
++ vehicle.service_at_depot (Service at depot)
+- vehicle.clone (Clone)
+- vehicle.clone_shared (Clone with shared orders)
++ vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load)
+vehicle.service_at_depot: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=true service_only=true shared_with=0
++ vehicle.start_stop (Start/stop)
++ vehicle.go_to_depot (Go to depot)
++ vehicle.service_at_depot (Service at depot) [on]
+- vehicle.clone (Clone)
+- vehicle.clone_shared (Clone with shared orders)
++ vehicle.turn_around (Turn around)
++ vehicle.skip_order (Skip order)
++ vehicle.full_load (Full load)
+vehicle.go_to_depot: done
+vehicle 1: owner=0 stopped=false orders=2 current_order=0 load_type=0 going_to_depot=true service_only=false shared_with=0
+-- Clone the bus in the depot, then clone it sharing orders
+vehicle 2: owner=0 stopped=true orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=0
+vehicle.clone: done
+vehicle.clone_shared: done
+1: Road Vehicle #1
+2: Road Vehicle #2
+3: Road Vehicle #3
+4: Road Vehicle #4
+vehicle 2: owner=0 stopped=true orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=1
+vehicle 3: owner=0 stopped=true orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=0
+vehicle 4: owner=0 stopped=true orders=2 current_order=0 load_type=0 going_to_depot=false service_only=false shared_with=1
+-- Company actions
++ company.borrow_max (Borrow maximum)
++ company.repay_max (Repay loan)
+company 0: loan=100000 max_loan=300000
+company.borrow_max: done
+company 0: loan=300000 max_loan=300000
+company.repay_max: done
+company 0: loan=40000 max_loan=300000
+-- Not available: clone outside a depot, depot and turn around inside one
+Action 'vehicle.clone' is not available for this target.
+Action 'vehicle.go_to_depot' is not available for this target.
+Action 'vehicle.turn_around' is not available for this target.
+-- Errors: unknown action, unknown vehicle, too many arguments
+Unknown action 'vehicle.no_such_action'. 'mobile_action list' shows them.
+'9999' is not a vehicle ID.
+Too many arguments: give at most one vehicle ID.
+-- Stations: list, coverage on and off, road vehicle list
+0: Hafingford
+1: Hafingford Central
+2: Tafingbourne Bridge Airport
++ station.catchment (Coverage)
+- station.trains (Trains) [hidden]
++ station.road_vehicles (Road vehicles)
+- station.ships (Ships) [hidden]
+- station.aircraft (Aircraft) [hidden]
+- station.close_airport (Close airport) [hidden]
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
+station.catchment: done
+station 0: owner=0 catchment_shown=true airport=false airport_closed=false vehicle_list_windows=0
++ station.catchment (Coverage) [on]
+- station.trains (Trains) [hidden]
++ station.road_vehicles (Road vehicles)
+- station.ships (Ships) [hidden]
+- station.aircraft (Aircraft) [hidden]
+- station.close_airport (Close airport) [hidden]
+station.catchment: done
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
+station.road_vehicles: done
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=1
+-- Not available: lists and airport for facilities the station lacks
+Action 'station.trains' is not available for this target.
+Action 'station.close_airport' is not available for this target.
+-- Airport (station 2): close it, then open it again
++ station.catchment (Coverage)
+- station.trains (Trains) [hidden]
+- station.road_vehicles (Road vehicles) [hidden]
+- station.ships (Ships) [hidden]
++ station.aircraft (Aircraft)
++ station.close_airport (Close airport)
+station 2: owner=0 catchment_shown=false airport=true airport_closed=false vehicle_list_windows=1
+station.close_airport: done
+station 2: owner=0 catchment_shown=false airport=true airport_closed=true vehicle_list_windows=1
++ station.catchment (Coverage)
+- station.trains (Trains) [hidden]
+- station.road_vehicles (Road vehicles) [hidden]
+- station.ships (Ships) [hidden]
++ station.aircraft (Aircraft)
++ station.close_airport (Close airport) [on]
+station.close_airport: done
+station 2: owner=0 catchment_shown=false airport=true airport_closed=false vehicle_list_windows=1
+-- Town coverage, twice to toggle back
+town.catchment: done
+town 0: catchment_shown=true money=634 rating=447 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+town.catchment: done
+town 0: catchment_shown=false money=634 rating=447 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+-- Towns: nothing is affordable; after borrowing, a statue, road works and advertising
+0: Hafingford
+1: Tafingbourne Bridge
+2: Suthill
+3: Gedingbury
++ town.catchment (Coverage)
+- town.advertise_small (Small advertising) cost=5859
+- town.advertise_medium (Medium advertising) cost=11718
+- town.advertise_large (Large advertising) cost=26367
+- town.road_rebuild (Rebuild roads) cost=102539
+- town.build_statue (Build statue) cost=140625
+- town.fund_buildings (Fund buildings) cost=155273
+- town.buy_rights (Exclusive rights) cost=342773
+- town.bribe (Bribe) cost=512695
+town 0: catchment_shown=false money=634 rating=447 statue=false exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+Action 'town.build_statue' is not available for this target.
+company.borrow_max: done
++ town.catchment (Coverage)
++ town.advertise_small (Small advertising) cost=5859
++ town.advertise_medium (Medium advertising) cost=11718
++ town.advertise_large (Large advertising) cost=26367
++ town.road_rebuild (Rebuild roads) cost=102539
++ town.build_statue (Build statue) cost=140625
++ town.fund_buildings (Fund buildings) cost=155273
+- town.buy_rights (Exclusive rights) cost=342773
+- town.bribe (Bribe) cost=512695
+town.build_statue: done
+town 0: catchment_shown=false money=120009 rating=447 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=0 fund_buildings_months=0
+town.road_rebuild: done
+town 0: catchment_shown=false money=17470 rating=447 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
+town.advertise_small: done
+town 0: catchment_shown=false money=11611 rating=447 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
+-- Not available: a second statue, and what the money no longer covers
++ town.catchment (Coverage)
++ town.advertise_small (Small advertising) cost=5859
+- town.advertise_medium (Medium advertising) cost=11718
+- town.advertise_large (Large advertising) cost=26367
+- town.road_rebuild (Rebuild roads) cost=102539
+- town.build_statue (Build statue) cost=140625
+- town.fund_buildings (Fund buildings) cost=155273
+- town.buy_rights (Exclusive rights) cost=342773
+- town.bribe (Bribe) cost=512695
+Action 'town.bribe' is not available for this target.
+-- Errors: unknown station, town without an ID
+'9999' is not a station ID.
+Give one town ID.
+-- Touch (mobile_touch plays fake fingers): mobile interface, one finger drags the map as in the app
+-- A tap on a station selects it; a tap on empty land closes the bar
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=station 0 tool=off
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=off
+-- A tap on a house selects its town
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=town 0 tool=off
+-- A drag that starts on a station moves the map and selects nothing
+view: x=-3984 y=3520 zoom=2 centre_tile=45,24 selection=none tool=off
+-- Depot tool (road toolbar widget 5): a tap builds a depot
+tile 47,19: road depot owner=0
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=on
+-- Depot tool: two fingers move the map as one finger did, and build nothing
+tile 48,19: clear owner=16
+view: x=-3984 y=3520 zoom=2 centre_tile=45,24 selection=none tool=on
+-- Depot tool: one finger draws, so a drag builds where it landed and leaves the map
+tile 48,19: road depot owner=0
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=on
+-- Autoroad tool (widget 3): a drag builds road
+tile 47,18: road owner=0
+tile 48,18: road owner=0
+tile 49,18: road owner=0
+-- Windows: a drag from the demolish button moves the toolbar without picking the tool
+build_toolbar: left=331 top=22 width=309 height=42
+build_toolbar: left=231 top=122 width=309 height=42
+view: x=-4224 y=3360 zoom=2 centre_tile=45,22 selection=none tool=off
+-- Windows: letting go with the finger at the side of the screen closes the window
+build_toolbar: closed
+-- Coverage shown from the bar hides when the selection clears, unless the original window is open
+station.catchment: done
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
+town.catchment: done
+town 0: catchment_shown=false money=10502 rating=447 statue=true exclusivity=255 exclusive_months=0 road_rebuild_months=6 fund_buildings_months=0
+station.catchment: done
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
+station.catchment: done
+station 0: owner=0 catchment_shown=true airport=false airport_closed=false vehicle_list_windows=0
+station 0: owner=0 catchment_shown=false airport=false airport_closed=false vehicle_list_windows=0
+-- Windows: a drag from the map view of the vehicle window (widget 1) moves the window
+vehicle: left=0 top=22 width=252 height=130
+vehicle: left=100 top=72 width=252 height=130
+view: x=-4248 y=3196 zoom=2 centre_tile=44,21 selection=vehicle 1 tool=off
+-- Touch errors: finger not down, tile outside the map, unknown window
+Finger 3 is not down.
+Give a tile as 'tile <x> <y>' inside the map.
+Unknown window 'nothing'.
+-- Not available: another company's vehicle
+Action 'vehicle.start_stop' is not available for this target.
+Console log file closed.

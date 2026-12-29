@@ -73,6 +73,7 @@
 #include "station_layout_type.h"
 #include "tilearea_airport.h"
 #include "tilearea_airportlayout.h"
+#include "mobile/mobile_selection_gui.h" // mobile-ui fork
 
 #include "widgets/station_widget.h"
 
@@ -3824,7 +3825,7 @@ static bool ClickTile_Station(TileIndex tile)
 		const Station *st = Station::From(bst);
 		ShowDepotWindow(st->airport.GetHangarTile(st->airport.GetHangarNum(tile)), VehicleType::Aircraft);
 	} else {
-		ShowStationViewWindow(bst->index);
+		_settings_client.gui.mobile_ui ? MobileSelectStation(bst->index) : ShowStationViewWindow(bst->index); // mobile-ui fork
 	}
 	return true;
 }

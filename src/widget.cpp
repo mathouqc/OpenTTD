@@ -21,6 +21,7 @@
 #include "settings_type.h"
 #include "querystring_gui.h"
 
+#include "mobile/mobile_window.h" // mobile-ui fork
 #include "table/sprites.h"
 #include "table/strings.h"
 #include "table/string_colours.h"
@@ -3001,6 +3002,7 @@ void NWidgetLeaf::SetupSmallestSize(Window *w)
 	}
 
 	if (this->index >= 0) w->UpdateWidgetSize(this->index, size, padding, fill, resize);
+	MobileEnlargeButton(w, this->type, size); // mobile-ui fork: big enough for a finger
 
 	this->smallest_x = size.width;
 	this->smallest_y = size.height;

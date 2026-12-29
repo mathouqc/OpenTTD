@@ -655,6 +655,14 @@ SettingsContainer &GetSettingsTree()
 				construction->Add(new SettingEntry("gui.auto_remove_signals"));
 			}
 
+			/* mobile-ui fork */
+			SettingsPage *mobile = interface->Add(new SettingsPage(STR_CONFIG_SETTING_INTERFACE_MOBILE));
+			{
+				mobile->Add(new SettingEntry("gui.mobile_ui"));
+				mobile->Add(new SettingEntry("gui.text_scale"));
+				mobile->Add(new SettingEntry("gui.min_button_size"));
+			}
+
 			interface->Add(new SettingEntry("gui.toolbar_pos"));
 			interface->Add(new SettingEntry("gui.statusbar_pos"));
 			interface->Add(new SettingEntry("gui.prefer_teamchat"));

@@ -1,0 +1,203 @@
+# mobile-ui fork: steps of the mobile_actions test (run_test.cmake). Each
+# action is run as its button would, and the state it changes is printed
+# before and after. The output must match result.txt.
+# Vehicle 1 is a bus running between two stops; vehicle 2 is the same bus
+# stopped in the depot. Company 0 owns both, the two bus stations 0 and 1
+# in town 0, and the airport station 2 out of town.
+script mobile_actions.log
+mobile_action company 0
+mobile_action vehicles
+echo "-- Available actions: running bus, then bus stopped in the depot"
+mobile_action list 1
+mobile_action list 2
+echo "-- Start and stop"
+mobile_action state 1
+mobile_action run vehicle.start_stop 1
+mobile_action state 1
+mobile_action run vehicle.start_stop 1
+mobile_action state 1
+echo "-- Full load on the current order, twice to toggle back"
+mobile_action run vehicle.full_load 1
+mobile_action state 1
+mobile_action list 1
+mobile_action run vehicle.full_load 1
+mobile_action state 1
+echo "-- Skip order"
+mobile_action run vehicle.skip_order 1
+mobile_action state 1
+echo "-- Turn around"
+mobile_action run vehicle.turn_around 1
+echo "-- Send to depot, then for service only, then back to stopping there"
+mobile_action run vehicle.go_to_depot 1
+mobile_action state 1
+mobile_action list 1
+mobile_action run vehicle.service_at_depot 1
+mobile_action state 1
+mobile_action list 1
+mobile_action run vehicle.go_to_depot 1
+mobile_action state 1
+echo "-- Clone the bus in the depot, then clone it sharing orders"
+mobile_action state 2
+mobile_action run vehicle.clone 2
+mobile_action run vehicle.clone_shared 2
+mobile_action vehicles
+mobile_action state 2
+mobile_action state 3
+mobile_action state 4
+echo "-- Company actions"
+mobile_action list
+mobile_action state
+mobile_action run company.borrow_max
+mobile_action state
+mobile_action run company.repay_max
+mobile_action state
+echo "-- Not available: clone outside a depot, depot and turn around inside one"
+mobile_action run vehicle.clone 1
+mobile_action run vehicle.go_to_depot 2
+mobile_action run vehicle.turn_around 2
+echo "-- Errors: unknown action, unknown vehicle, too many arguments"
+mobile_action run vehicle.no_such_action 1
+mobile_action run vehicle.start_stop 9999
+mobile_action state 1 2
+echo "-- Stations: list, coverage on and off, road vehicle list"
+mobile_action stations
+mobile_action list station 0
+mobile_action state station 0
+mobile_action run station.catchment station 0
+mobile_action state station 0
+mobile_action list station 0
+mobile_action run station.catchment station 0
+mobile_action state station 0
+mobile_action run station.road_vehicles station 0
+mobile_action state station 0
+echo "-- Not available: lists and airport for facilities the station lacks"
+mobile_action run station.trains station 0
+mobile_action run station.close_airport station 0
+echo "-- Airport (station 2): close it, then open it again"
+mobile_action list station 2
+mobile_action state station 2
+mobile_action run station.close_airport station 2
+mobile_action state station 2
+mobile_action list station 2
+mobile_action run station.close_airport station 2
+mobile_action state station 2
+echo "-- Town coverage, twice to toggle back"
+mobile_action run town.catchment town 0
+mobile_action state town 0
+mobile_action run town.catchment town 0
+mobile_action state town 0
+echo "-- Towns: nothing is affordable; after borrowing, a statue, road works and advertising"
+mobile_action towns
+mobile_action list town 0
+mobile_action state town 0
+mobile_action run town.build_statue town 0
+mobile_action run company.borrow_max
+mobile_action list town 0
+mobile_action run town.build_statue town 0
+mobile_action state town 0
+mobile_action run town.road_rebuild town 0
+mobile_action state town 0
+mobile_action run town.advertise_small town 0
+mobile_action state town 0
+echo "-- Not available: a second statue, and what the money no longer covers"
+mobile_action list town 0
+mobile_action run town.bribe town 0
+echo "-- Errors: unknown station, town without an ID"
+mobile_action state station 9999
+mobile_action state town
+echo "-- Touch (mobile_touch plays fake fingers): mobile interface, one finger drags the map as in the app"
+setting gui.mobile_ui 1
+setting gui.scroll_mode 3
+mobile_touch reset
+mobile_action select station 0
+mobile_action select
+echo "-- A tap on a station selects it; a tap on empty land closes the bar"
+mobile_touch tap tile 45 22
+mobile_touch state
+mobile_touch tap tile 47 19
+mobile_touch state
+echo "-- A tap on a house selects its town"
+mobile_touch tap tile 43 22
+mobile_touch state
+mobile_touch tap tile 47 19
+echo "-- A drag that starts on a station moves the map and selects nothing"
+mobile_touch drag tile 45 22 by -60 -40
+mobile_touch state
+mobile_action select station 0
+mobile_action select
+echo "-- Depot tool (road toolbar widget 5): a tap builds a depot"
+mobile_touch toolbar road
+mobile_touch tap widget build_toolbar 5
+mobile_touch tap tile 47 19
+mobile_touch tile 47 19
+mobile_touch state
+echo "-- Depot tool: two fingers move the map as one finger did, and build nothing"
+mobile_touch down 0 tile 48 19
+mobile_touch down 1 tile 41 24
+mobile_touch move 0 by -60 -40
+mobile_touch move 1 by -60 -40
+mobile_touch up 0
+mobile_touch up 1
+mobile_touch tile 48 19
+mobile_touch state
+mobile_action select station 0
+mobile_action select
+echo "-- Depot tool: one finger draws, so a drag builds where it landed and leaves the map"
+mobile_touch drag tile 48 19 by 0 60
+mobile_touch tile 48 19
+mobile_touch state
+echo "-- Autoroad tool (widget 3): a drag builds road"
+mobile_touch tap widget build_toolbar 3
+mobile_touch drag tile 47 18 tile 49 18
+mobile_touch tile 47 18
+mobile_touch tile 48 18
+mobile_touch tile 49 18
+echo "-- Windows: a drag from the demolish button moves the toolbar without picking the tool"
+mobile_touch tap widget build_toolbar 3
+mobile_touch window build_toolbar
+mobile_touch drag widget build_toolbar 4 by -100 100
+mobile_touch window build_toolbar
+mobile_touch state
+echo "-- Windows: letting go with the finger at the side of the screen closes the window"
+mobile_touch drag widget build_toolbar 4 2 300
+mobile_touch window build_toolbar
+echo "-- Coverage shown from the bar hides when the selection clears, unless the original window is open"
+mobile_touch reset
+mobile_action select station 0
+mobile_action run station.catchment station 0
+mobile_action select
+mobile_action state station 0
+mobile_action select town 0
+mobile_action run town.catchment town 0
+mobile_action select
+mobile_action state town 0
+mobile_action select station 0
+mobile_action run station.catchment station 0
+mobile_action select station 1
+mobile_action state station 0
+mobile_action select
+mobile_action select station 0
+mobile_touch tap widget selection 3
+mobile_action run station.catchment station 0
+mobile_action select
+mobile_action state station 0
+mobile_touch reset
+mobile_action state station 0
+echo "-- Windows: a drag from the map view of the vehicle window (widget 1) moves the window"
+mobile_touch reset
+mobile_action select 1
+mobile_touch tap widget selection 3
+mobile_touch window vehicle
+mobile_touch drag widget vehicle 1 by 100 50
+mobile_touch window vehicle
+mobile_touch state
+mobile_touch reset
+echo "-- Touch errors: finger not down, tile outside the map, unknown window"
+mobile_touch up 3
+mobile_touch tap tile 9999 0
+mobile_touch window nothing
+setting gui.mobile_ui 0
+echo "-- Not available: another company's vehicle"
+mobile_action company 1
+mobile_action run vehicle.start_stop 1
+script

@@ -743,6 +743,8 @@ enum class WindowClass : uint16_t {
 	 */
 	Help,
 
+	MobileSelection, ///< mobile-ui fork: selection bar (src/mobile/mobile_selection_gui.cpp); %Window number 0.
+
 	Invalid = 0xFFFF, ///< Invalid window.
 };
 

@@ -99,6 +99,7 @@
 
 #include "table/strings.h"
 #include "table/string_colours.h"
+#include "mobile/mobile_selection_gui.h" // mobile-ui fork
 
 #include "safeguards.h"
 
@@ -1871,6 +1872,8 @@ void ViewportDoDraw(const Viewport &vp, int left, int top, int right, int bottom
 		ViewportDrawStrings(zoom, &_vd.string_sprites_to_draw);
 	}
 
+	MobileDrawSelectionHighlight(vp, dp, x, y); // mobile-ui fork: on top of signs, so a vehicle under one still shows
+
 	_vd.string_sprites_to_draw.clear();
 	_vd.tile_sprites_to_draw.clear();
 	_vd.parent_sprites_to_draw.clear();
@@ -2353,13 +2356,13 @@ static bool CheckClickOnViewportSign(const Viewport &vp, int x, int y)
 	/* Select which hit to handle based on priority */
 	if (last_st != nullptr) {
 		if (Station::IsExpected(last_st)) {
-			ShowStationViewWindow(last_st->index);
+			_settings_client.gui.mobile_ui ? MobileSelectStation(last_st->index) : ShowStationViewWindow(last_st->index); // mobile-ui fork
 		} else {
 			ShowWaypointWindow(Waypoint::From(last_st));
 		}
 		return true;
 	} else if (last_t != nullptr) {
-		ShowTownViewWindow(last_t->index);
+		_settings_client.gui.mobile_ui ? MobileSelectTown(last_t->index) : ShowTownViewWindow(last_t->index); // mobile-ui fork
 		return true;
 	} else if (last_si != nullptr) {
 		HandleClickOnSign(last_si);
@@ -2470,7 +2473,10 @@ static bool CheckClickOnLandscape(const Viewport &vp, int x, int y)
 {
 	Point pt = TranslateXYToTileCoord(vp, x, y);
 
-	if (pt.x != -1) return ClickTile(TileVirtXY(pt.x, pt.y));
+	if (pt.x != -1) {
+		if (MobileClickTile(TileVirtXY(pt.x, pt.y))) return true; // mobile-ui fork: a house selects its town
+		return ClickTile(TileVirtXY(pt.x, pt.y));
+	}
 	return true;
 }
 
@@ -2509,6 +2515,7 @@ bool HandleViewportClicked(const Viewport &vp, int x, int y)
 		return true;
 	}
 
+	if (v == nullptr) MobileEmptyMapPressed(); // mobile-ui fork
 	if (CheckClickOnViewportSign(vp, x, y)) return true;
 	bool result = CheckClickOnLandscape(vp, x, y);
 
@@ -2516,7 +2523,9 @@ bool HandleViewportClicked(const Viewport &vp, int x, int y)
 		Debug(Facility::Misc, Severity::Warning, "Vehicle {} (index {}) at {}", v->unitnumber, v->index, fmt::ptr(v));
 		if (IsCompanyBuildableVehicleType(v)) {
 			v = v->First();
-			if (_ctrl_pressed && v->owner == _local_company) {
+			if (_settings_client.gui.mobile_ui) { // mobile-ui fork
+				MobileSelectVehicle(v);
+			} else if (_ctrl_pressed && v->owner == _local_company) {
 				StartStopVehicle(v, true);
 			} else {
 				ShowVehicleViewWindow(v);

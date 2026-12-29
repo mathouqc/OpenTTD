@@ -19,6 +19,8 @@
 #include "../fileio_func.h"
 #include "../framerate_type.h"
 #include "../window_func.h"
+#include "../mobile/mobile_text_input.h" // mobile-ui fork
+#include "../mobile/mobile_touch.h" // mobile-ui fork
 #include "sdl2_v.h"
 #include <SDL.h>
 #ifdef __EMSCRIPTEN__
@@ -233,8 +235,14 @@ void VideoDriver_SDL_Base::ClaimMousePointer()
  */
 void VideoDriver_SDL_Base::EditBoxGainedFocus()
 {
-	if (!this->edit_box_focused) {
+	/* mobile-ui fork: in the mobile interface, only a tap opens the keyboard, and a tap reopens it after it was dismissed (text input stays active then). */
+	if (MobileEditBoxTapped()) {
 		SDL_StartTextInput();
+		this->edit_box_focused = true;
+		return;
+	}
+	if (!this->edit_box_focused) {
+		if (MobileShouldStartTextInput()) SDL_StartTextInput(); // mobile-ui fork: in the mobile interface, not on focus alone
 		this->edit_box_focused = true;
 	}
 }
@@ -493,6 +501,14 @@ bool VideoDriver_SDL_Base::PollEvent()
 				_right_button_down = false;
 			}
 			HandleMouseEvents();
+			break;
+
+		case SDL_FINGERDOWN: // mobile-ui fork: pinch to zoom, on touch screens only (not trackpads or mouse-made touches)
+		case SDL_FINGERUP:
+		case SDL_FINGERMOTION:
+			if (ev.tfinger.touchId == SDL_MOUSE_TOUCHID || SDL_GetTouchDeviceType(ev.tfinger.touchId) != SDL_TOUCH_DEVICE_DIRECT) break;
+			MobileHandleTouch(ev.type == SDL_FINGERDOWN ? MobileTouchEvent::Down : ev.type == SDL_FINGERUP ? MobileTouchEvent::Up : MobileTouchEvent::Motion,
+					ev.tfinger.fingerId, ev.tfinger.x * _screen.width, ev.tfinger.y * _screen.height, SDL_GetNumTouchFingers(ev.tfinger.touchId));
 			break;
 
 		case SDL_QUIT:

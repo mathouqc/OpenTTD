@@ -38,6 +38,7 @@
 #include "pathfinder/water_regions.h"
 
 #include "widgets/misc_widget.h"
+#include "mobile/mobile_text_input.h" // mobile-ui fork
 
 #include "table/strings.h"
 
@@ -886,6 +887,8 @@ void QueryString::ClickEditBox(Window *w, Point pt, WidgetID wid, int click_coun
 		}
 		return;
 	}
+
+	MobileEditBoxClicked(); // mobile-ui fork: open the keyboard on a tap rather than on focus
 
 	if (w->window_class != WindowClass::OnScreenKeyboard && _settings_client.gui.osk_activation != OskActivation::Disabled &&
 		(!focus_changed || _settings_client.gui.osk_activation == OskActivation::Immediately) &&

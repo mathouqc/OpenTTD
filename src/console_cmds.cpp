@@ -51,6 +51,8 @@
 #include "network/network_content.h"
 #endif /* WITH_ZLIB */
 
+#include "mobile/mobile_action_console.h" // mobile-ui fork
+
 #include "table/strings.h"
 
 #include "safeguards.h"
@@ -2962,6 +2964,7 @@ static bool ConDumpInfo(std::span<std::string_view> argv)
 /** Console command registration. */
 void IConsoleStdLibRegister()
 {
+	RegisterMobileActionConsoleCommands(); // mobile-ui fork
 	IConsole::CmdRegister("debug_level",             ConDebugLevel);
 	IConsole::CmdRegister("echo",                    ConEcho);
 	IConsole::CmdRegister("echoc",                   ConEchoC);

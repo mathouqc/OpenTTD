@@ -6071,3 +6071,55 @@ STR_BADGE_CONFIG_FILTERS                                        :{WHITE}Badge Fi
 STR_BADGE_CONFIG_PREVIEW                                        :Preview Image
 STR_BADGE_CONFIG_NAME                                           :Name
 STR_BADGE_FILTER_ANY_LABEL                                      :Any {STRING}
+
+# mobile-ui fork: keep all fork strings below this line, at the end of the file, where upstream rarely adds strings.
+STR_CONFIG_SETTING_INTERFACE_MOBILE                             :Mobile interface
+STR_CONFIG_SETTING_MOBILE_UI                                    :Mobile interface (experimental): {STRING2}
+STR_CONFIG_SETTING_MOBILE_UI_HELPTEXT                           :Use the simplified interface for touch screens and controllers that is being developed in this version. Turn it off to return to the original interface
+STR_CONFIG_SETTING_TEXT_SCALE                                   :Text size: {STRING2}
+STR_CONFIG_SETTING_TEXT_SCALE_HELPTEXT                          :Size of the text, in percent of what the interface size gives it. Use it to keep text readable with a smaller interface, for example with graphics packs that have large icons. Has no effect with the traditional sprite font
+STR_CONFIG_SETTING_MIN_BUTTON_SIZE                              :Smallest button size (mobile interface): {STRING2}
+STR_CONFIG_SETTING_MIN_BUTTON_SIZE_HELPTEXT                     :Makes small buttons in windows, and the items of dropdown lists, at least this large, so a finger can hit them. The size grows with the interface size. Only with the mobile interface on
+STR_CONFIG_SETTING_MIN_BUTTON_SIZE_VALUE                        :{NUM}
+###setting-zero-is-special
+STR_CONFIG_SETTING_MIN_BUTTON_SIZE_ZERO                         :Original sizes
+
+# Mobile actions (src/mobile/mobile_action.cpp)
+STR_MOBILE_ACTION_START_STOP                                    :Start/stop
+STR_MOBILE_ACTION_GO_TO_DEPOT                                   :Go to depot
+STR_MOBILE_ACTION_SERVICE_AT_DEPOT                              :Service at depot
+STR_MOBILE_ACTION_CLONE                                         :Clone
+STR_MOBILE_ACTION_CLONE_SHARED                                  :Clone with shared orders
+STR_MOBILE_ACTION_TURN_AROUND                                   :Turn around
+STR_MOBILE_ACTION_SKIP_ORDER                                    :Skip order
+STR_MOBILE_ACTION_FULL_LOAD                                     :Full load
+STR_MOBILE_ACTION_CATCHMENT                                     :Coverage
+STR_MOBILE_ACTION_STATION_TRAINS                                :Trains
+STR_MOBILE_ACTION_STATION_ROAD_VEHICLES                         :Road vehicles
+STR_MOBILE_ACTION_STATION_SHIPS                                 :Ships
+STR_MOBILE_ACTION_STATION_AIRCRAFT                              :Aircraft
+STR_MOBILE_ACTION_CLOSE_AIRPORT                                 :Close airport
+STR_MOBILE_ACTION_ADVERTISE_SMALL                               :Small advertising
+STR_MOBILE_ACTION_ADVERTISE_MEDIUM                              :Medium advertising
+STR_MOBILE_ACTION_ADVERTISE_LARGE                               :Large advertising
+STR_MOBILE_ACTION_ROAD_REBUILD                                  :Rebuild roads
+STR_MOBILE_ACTION_BUILD_STATUE                                  :Build statue
+STR_MOBILE_ACTION_FUND_BUILDINGS                                :Fund buildings
+STR_MOBILE_ACTION_BUY_RIGHTS                                    :Exclusive rights
+STR_MOBILE_ACTION_BRIBE                                         :Bribe
+STR_MOBILE_ACTION_BORROW_MAX                                    :Borrow maximum
+STR_MOBILE_ACTION_REPAY_MAX                                     :Repay loan
+
+# Selection bar (src/mobile/mobile_selection_gui.cpp)
+STR_MOBILE_SELECTION_DETAILS                                    :Details
+STR_MOBILE_SELECTION_DETAILS_TOOLTIP                            :{BLACK}Open the details of the selected vehicle: profit, reliability, cargo
+STR_MOBILE_SELECTION_WINDOW                                     :Window
+STR_MOBILE_SELECTION_WINDOW_TOOLTIP                             :{BLACK}Open the full window of the selection, with all its buttons
+STR_MOBILE_SELECTION_INFO_TOOLTIP                               :{BLACK}Centre the view on the selection
+STR_MOBILE_SELECTION_STATION_WAITING                            :{BLACK}Waiting: {ORANGE}{RAW_STRING}
+STR_MOBILE_SELECTION_STATION_NOTHING_WAITING                    :{BLACK}Waiting: {ORANGE}nothing
+STR_MOBILE_SELECTION_STATION_RATINGS                            :{BLACK}Ratings: {ORANGE}{RAW_STRING}
+STR_MOBILE_SELECTION_STATION_NO_RATINGS                         :{BLACK}Ratings: {ORANGE}none yet
+STR_MOBILE_SELECTION_STATION_RATING                             :{STRING} {NUM}%
+STR_MOBILE_SELECTION_TOWN_RATING                                :{BLACK}Your rating: {ORANGE}{STRING}
+STR_MOBILE_SELECTION_TOWN_NO_RATING                             :{BLACK}Your rating: {ORANGE}none yet

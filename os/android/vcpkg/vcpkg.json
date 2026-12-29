@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "openttd-android",
+  "description": "mobile-ui fork: libraries for the Android build. Same baseline as the root vcpkg.json.",
+  "dependencies": [
+    {
+      "name": "freetype",
+      "default-features": false,
+      "features": ["png", "zlib"]
+    },
+    "liblzma",
+    "libpng",
+    "lzo",
+    "sdl2",
+    "zlib"
+  ],
+  "builtin-baseline": "f3e10653cc27d62a37a3763cd84b38bca07c6075"
+}
